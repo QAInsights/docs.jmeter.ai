@@ -31,7 +31,6 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@ai-sdk/google": "^4.0.8",
     "@astrojs/check": "^0.9.10",
     "@astrojs/cloudflare": "14.2.3",
     "@astrojs/markdown-remark": "^7.2.4",
@@ -43,7 +42,6 @@
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@resvg/resvg-js": "^2.6.2",
     "@upstash/redis": "^1.38.0",
-    "ai": "^7.0.15",
     "astro": "^7.2.4",
     "highlight.js": "^11.11.1",
     "lucode-starlight": "^1.0.0",

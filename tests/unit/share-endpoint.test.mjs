@@ -50,7 +50,7 @@ let createSessionCookie;
 let SESSION_COOKIE_NAME;
 
 beforeAll(async () => {
-  vi.stubEnv('GOOGLE_GENERATIVE_AI_API_KEY', SIGNING_KEY);
+  vi.stubEnv('SESSION_SIGNING_KEY', SIGNING_KEY);
   vi.stubEnv('TURNSTILE_SECRET_KEY', 'test-turnstile-secret');
   ({ POST } = await import('../../src/pages/api/share.ts'));
   ({ createSessionCookie, SESSION_COOKIE_NAME } = await import('../../src/lib/session.mjs'));

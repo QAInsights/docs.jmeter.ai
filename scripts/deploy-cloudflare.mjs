@@ -65,7 +65,6 @@ export function parseDotEnv(text) {
  */
 export function resolveSecrets(env) {
   const pairs = {
-    GOOGLE_GENERATIVE_AI_API_KEY: env.GOOGLE_GENERATIVE_AI_API_KEY,
     TURNSTILE_SECRET_KEY: env.TURNSTILE_SECRET_KEY,
     UPSTASH_REDIS_REST_URL: env.UPSTASH_REDIS_REST_URL || env.KV_REST_API_URL,
     UPSTASH_REDIS_REST_TOKEN: env.UPSTASH_REDIS_REST_TOKEN || env.KV_REST_API_TOKEN,
@@ -144,7 +143,6 @@ function main() {
 
   const secrets = resolveSecrets(parseDotEnv(fs.readFileSync(ENV_FILE, 'utf8')));
   const missing = [
-    'GOOGLE_GENERATIVE_AI_API_KEY',
     'TURNSTILE_SECRET_KEY',
     'UPSTASH_REDIS_REST_URL',
     'UPSTASH_REDIS_REST_TOKEN',
