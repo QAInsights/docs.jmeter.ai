@@ -29,13 +29,11 @@ describe('parseDotEnv', () => {
 describe('resolveSecrets', () => {
   it('maps legacy KV_REST_API_* names to UPSTASH_REDIS_REST_*', () => {
     const secrets = resolveSecrets({
-      GOOGLE_GENERATIVE_AI_API_KEY: 'gemini',
       TURNSTILE_SECRET_KEY: 'turnstile',
       KV_REST_API_URL: 'https://upstash.example.com',
       KV_REST_API_TOKEN: 'redis-token',
     });
     expect(secrets).toEqual({
-      GOOGLE_GENERATIVE_AI_API_KEY: 'gemini',
       TURNSTILE_SECRET_KEY: 'turnstile',
       UPSTASH_REDIS_REST_URL: 'https://upstash.example.com',
       UPSTASH_REDIS_REST_TOKEN: 'redis-token',

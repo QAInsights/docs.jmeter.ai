@@ -1,14 +1,25 @@
 /**
- * /api/chat-count — lightweight read-only endpoint for the global chat
- * counter. Used by the Ask AI panel on open to display the live total
- * before any message is sent.
+ * /api/chat-count — global Ask AI question counter backed by Upstash Redis.
  *
- * Cached at the edge for 60s to keep cost/latency negligible.
+ * - GET: read-only, cached at the edge for 60s. Used when the Ask AI panel opens.
+ * - POST: increments the counter by 1 after a successful Cloudflare AI Search
+ *   answer. Guarded by a same-origin check in production to deter casual
+ *   cross-origin/scripted inflation.
  */
 
-import { getChatCount } from '../../lib/counter.mjs';
+import { getChatCount, incrementChatCount } from '../../lib/counter.mjs';
 
 export const prerender = false;
+
+function isSameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  const secFetchSite = request.headers.get('sec-fetch-site');
+  const expectedOrigin = new URL(request.url).origin;
+
+  if (origin) return origin === expectedOrigin;
+  if (secFetchSite) return secFetchSite === 'same-origin';
+  return process.env.NODE_ENV !== 'production';
+}
 
 export async function GET() {
   const count = await getChatCount();
@@ -17,6 +28,24 @@ export async function GET() {
     headers: {
       'Content-Type': 'application/json',
       'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+    },
+  });
+}
+
+export async function POST({ request }: { request: Request }) {
+  if (!isSameOrigin(request)) {
+    return new Response(JSON.stringify({ error: 'Forbidden' }), {
+      status: 403,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    });
+  }
+
+  const count = await incrementChatCount();
+  return new Response(JSON.stringify({ count }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
     },
   });
 }

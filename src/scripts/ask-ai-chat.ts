@@ -5,17 +5,20 @@
  *   - Open/close the slide-in panel (popover) with focus + inert management.
  *   - Maintain chat state (messages) and persist it to localStorage so a
  *     conversation survives page navigation and reloads (full persistence).
- *   - Send messages to /api/chat and stream the Gemini response back, with
- *     a typing indicator, a stop control, and live markdown rendering.
- *   - Render source citations from X-Sources (legacy) and from markdown
- *     links to docs.jmeter.ai that the model emits after MCP tool use.
+ *   - Send messages directly to Cloudflare AI Search (/chat/completions)
+ *     and stream the SSE response back, with a typing indicator, a stop
+ *     control, and live markdown rendering.
+ *   - Render source citations from Cloudflare AI Search `event: chunks`
+ *     merged with any docs.jmeter.ai links emitted in the answer.
  *   - Lazy-load `marked` and `highlight.js` only when first needed.
- *
- * The endpoint (src/pages/api/chat.ts) dogfoods the public MCP tools
- * in-process and streams via the Vercel AI SDK text stream protocol.
  */
 
 import { extractDocSources, mergeDocSources } from '../lib/chat-sources.mjs';
+import {
+  DEFAULT_CF_AI_SEARCH_ENDPOINT,
+  buildCfChatPayload,
+  consumeCfSseStream,
+} from '../lib/cf-ai-search.mjs';
 
 type Role = 'user' | 'assistant';
 
@@ -54,7 +57,8 @@ function currentPagePath(): string {
   const path = window.location.pathname.replace(/\/+$/, '') || '/';
   return isAskableDocPath(path) ? path : '';
 }
-const API_ENDPOINT = '/api/chat';
+const API_ENDPOINT =
+  (import.meta.env?.PUBLIC_CF_AI_SEARCH_URL || '').trim() || DEFAULT_CF_AI_SEARCH_ENDPOINT;
 const CHAT_COUNT_ENDPOINT = '/api/chat-count';
 const SHARE_ENDPOINT = '/api/share';
 const MAX_CONVERSATIONS = 10; // 10 user+assistant pairs per thread
@@ -188,12 +192,10 @@ function loadHljs() {
   return hljsPromise;
 }
 
-// --- Turnstile helpers ----------------------------------------------------
+// --- Turnstile helpers (lazy-loaded for /api/share only) ------------------
 function initTurnstile() {
   if (!turnstileContainer) return;
   turnstileSitekey = turnstileContainer.dataset.sitekey || '';
-  if (!turnstileSitekey) return; // dev mode — no sitekey configured
-  loadTurnstileScript().then(() => renderTurnstile());
 }
 
 function loadTurnstileScript(): Promise<void> {
@@ -217,44 +219,49 @@ function loadTurnstileScript(): Promise<void> {
   });
 }
 
-function renderTurnstile() {
-  if (!turnstileContainer || !window.turnstile || !turnstileSitekey) return;
-  // Remove any previous widget before re-rendering.
-  if (turnstileWidgetId) {
+function clearTurnstileWidget() {
+  turnstileToken = '';
+  if (turnstileWidgetId && window.turnstile) {
     try { window.turnstile.remove(turnstileWidgetId); } catch { /* ignore */ }
     turnstileWidgetId = null;
   }
-  turnstileContainer.classList.add('ask-ai-turnstile--visible');
-  turnstileToken = ''; // clear stale token
-  turnstileWidgetId = window.turnstile.render(turnstileContainer, {
-    sitekey: turnstileSitekey,
-    theme: 'auto',
-    size: 'compact',
-    callback: (token: string) => {
-      turnstileToken = token;
-      // Hide the widget once we have a token — it's verified server-side.
+  turnstileContainer?.classList.remove('ask-ai-turnstile--visible');
+}
+
+async function requestTurnstileToken(): Promise<string> {
+  if (!turnstileContainer || !turnstileSitekey) return '';
+  if (turnstileToken) return turnstileToken;
+  await loadTurnstileScript();
+  if (!window.turnstile) return '';
+  clearTurnstileWidget();
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (token: string) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
       turnstileContainer.classList.remove('ask-ai-turnstile--visible');
-    },
-    'expired-callback': () => {
-      turnstileToken = '';
-      turnstileContainer.classList.add('ask-ai-turnstile--visible');
-    },
-    'error-callback': () => { turnstileToken = ''; },
+      resolve(token);
+    };
+    const timer = window.setTimeout(() => finish(''), 15000);
+    turnstileContainer.classList.add('ask-ai-turnstile--visible');
+    turnstileWidgetId = window.turnstile!.render(turnstileContainer, {
+      sitekey: turnstileSitekey,
+      theme: 'auto',
+      size: 'compact',
+      callback: (token: string) => {
+        turnstileToken = token;
+        finish(token);
+      },
+      'expired-callback': () => {
+        turnstileToken = '';
+      },
+      'error-callback': () => {
+        turnstileToken = '';
+        finish('');
+      },
+    });
   });
-}
-
-function resetTurnstile() {
-  // Tokens are single-use — reset the widget to get a fresh token.
-  turnstileToken = '';
-  if (turnstileWidgetId && window.turnstile) {
-    try { window.turnstile.reset(turnstileWidgetId); } catch { /* ignore */ }
-    // Show the widget again while the new challenge runs.
-    turnstileContainer?.classList.add('ask-ai-turnstile--visible');
-  }
-}
-
-function getTurnstileToken(): string {
-  return turnstileToken;
 }
 
 function updateThisPageSuggestion() {
@@ -388,7 +395,7 @@ async function shareConversation() {
     .map((m) => ({ role: m.role, content: m.content }));
 
   try {
-    const token = sessionVerified ? '' : getTurnstileToken();
+    const token = sessionVerified ? '' : await requestTurnstileToken();
     const res = await fetch(SHARE_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -403,9 +410,9 @@ async function shareConversation() {
       throw new Error(data.error || `Share failed (${res.status})`);
     }
     // The server accepted us and (when we sent a token) set the session
-    // cookie, so chat and later shares can skip Turnstile this session.
+    // cookie, so later shares can skip Turnstile this session.
     sessionVerified = true;
-    turnstileContainer?.classList.remove('ask-ai-turnstile--visible');
+    clearTurnstileWidget();
     await copyToClipboard(data.url);
     shareBtn.title = 'Link copied!';
     showToast('Link copied to clipboard');
@@ -420,7 +427,7 @@ async function shareConversation() {
   } finally {
     isSharing = false;
     // Consume a single-use Turnstile token if we had to send one.
-    if (!sessionVerified) resetTurnstile();
+    if (!sessionVerified) clearTurnstileWidget();
     updateShareEnabled();
   }
 }
@@ -586,15 +593,6 @@ async function send(text: string) {
 
   hideError();
 
-  // If Turnstile is configured and we don't have a session yet, require a
-  // valid token before sending. After the first successful send, the server
-  // sets a session cookie and we skip Turnstile for subsequent messages.
-  const token = sessionVerified ? '' : getTurnstileToken();
-  if (turnstileSitekey && !sessionVerified && !token) {
-    showError('Please complete the bot verification check before sending.');
-    return;
-  }
-
   const userMsg: ChatMessage = { id: uid(), role: 'user', content: trimmed };
   state.messages.push(userMsg);
   saveState();
@@ -614,10 +612,6 @@ async function send(text: string) {
   setStreaming(true);
   if (statusEl) statusEl.textContent = 'Looking up docs…';
 
-  // Reset Turnstile after capturing the token (tokens are single-use).
-  // Only needed for the first message before the session cookie is set.
-  if (!sessionVerified) resetTurnstile();
-
   abortController = new AbortController();
   const modelMessages = state.messages
     .filter((m) => m !== assistantMsg)
@@ -627,26 +621,26 @@ async function send(text: string) {
     const res = await fetch(API_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        messages: modelMessages,
-        turnstileToken: token,
-        pagePath: currentPagePath(),
-      }),
+      body: JSON.stringify(
+        buildCfChatPayload({
+          messages: modelMessages,
+          pagePath: currentPagePath(),
+        }),
+      ),
       signal: abortController.signal,
     });
 
     if (!res.ok) {
-      // 403 means the bot check failed or the session cookie expired:
-      // drop the flag so the next send requires a fresh Turnstile token.
-      if (res.status === 403) sessionVerified = false;
       const detail = await safeText(res);
-      // Try to extract a clean error message from JSON responses.
       let msg = `Request failed (${res.status})`;
       if (detail) {
         try {
           const parsed = JSON.parse(detail);
-          if (parsed.error) msg = parsed.error;
-          else msg += `: ${detail}`;
+          if (parsed.error) {
+            msg = typeof parsed.error === 'string' ? parsed.error : parsed.error.message || msg;
+          } else {
+            msg += `: ${detail}`;
+          }
         } catch {
           msg += `: ${detail}`;
         }
@@ -654,40 +648,34 @@ async function send(text: string) {
       throw new Error(msg);
     }
 
-    // X-Chat-Count carries the incremented global counter from Upstash.
-    // Citations: keep X-Sources if present (legacy), and always merge
-    // docs.jmeter.ai links from the finished markdown so MCP-tool answers
-    // still show source chips after the stream (headers cannot wait for tools).
-    const sourcesHeader = res.headers.get('X-Sources') || '';
-    const chatCountHeader = res.headers.get('X-Chat-Count');
-    if (chatCountHeader) {
-      const n = Number(chatCountHeader);
-      if (Number.isFinite(n) && n > 0) renderCount(n);
-    }
-    const headerSources = sourcesHeader
-      ? parseSourcesHeader(decodeURIComponent(sourcesHeader))
-      : [];
-
-    await readStream(res, bubble, () => hideTyping(bubble));
-
-    // First successful response means the server accepted our Turnstile
-    // token and set a session cookie. Subsequent sends skip Turnstile.
-    sessionVerified = true;
-    // Hide the Turnstile widget; no longer needed for this session.
-    turnstileContainer?.classList.remove('ask-ai-turnstile--visible');
+    let firstDelta = true;
+    const { sources: chunkSources } = await consumeCfSseStream(res, {
+      onDelta: (delta) => {
+        if (firstDelta) {
+          firstDelta = false;
+          hideTyping(bubble);
+        }
+        pendingAssistantText += delta;
+        scheduleStreamRender(bubble);
+      },
+    });
+    hideTyping(bubble);
 
     // Finalize: persist the answer and enable Share before the slower
     // markdown/highlight pass so the control is usable as soon as text exists.
     const finalText = pendingAssistantText.trim() || EMPTY_ANSWER_FALLBACK;
     const sources = finalText === EMPTY_ANSWER_FALLBACK
       ? []
-      : mergeDocSources(headerSources, extractDocSources(finalText));
+      : mergeDocSources(chunkSources, extractDocSources(finalText));
     assistantMsg.content = finalText;
     assistantMsg.sources = sources;
     saveState();
     setStreaming(false);
     if (sources.length) {
       el.appendChild(buildSourcesEl(sources));
+    }
+    if (finalText !== EMPTY_ANSWER_FALLBACK) {
+      void incrementAndRenderCount();
     }
     await renderMarkdownInto(bubble, finalText, true);
     if (statusEl) {
@@ -696,7 +684,7 @@ async function send(text: string) {
       } else if (sources.length) {
         statusEl.textContent = `Based on ${sources.length} doc page${sources.length > 1 ? 's' : ''}. AI-generated, verify important steps.`;
       } else {
-        statusEl.textContent = 'AI-generated from JMeter Docs tools. Verify important steps.';
+        statusEl.textContent = 'AI-generated from JMeter Docs. Verify important steps.';
       }
     }
   } catch (err) {
@@ -710,7 +698,7 @@ async function send(text: string) {
         await renderMarkdownInto(pendingAssistantEl, assistantMsg.content, true);
       }
     } else {
-      // Server error (403 bot check, 429 rate limit, 500, etc.).
+      // Request error (429 rate limit, 500, network failure, etc.).
       // Roll back the user message and empty assistant bubble so the
       // chat state stays clean; the user can retry after fixing the issue.
       showError((err as Error).message || 'Something went wrong. Please try again.');
@@ -719,7 +707,6 @@ async function send(text: string) {
       );
       saveState();
       renderAll();
-      resetTurnstile();
       if (statusEl) statusEl.textContent = DEFAULT_STATUS;
     }
   } finally {
@@ -730,33 +717,6 @@ async function send(text: string) {
     updateThreadLimit();
     updateSendEnabled();
     input?.focus();
-  }
-}
-
-async function readStream(res: Response, bubble: HTMLElement, onFirstChunk?: () => void) {
-  if (!res.body) {
-    // Fallback: read as plain text.
-    const text = await res.text();
-    onFirstChunk?.();
-    pendingAssistantText = text;
-    scheduleStreamRender(bubble);
-    return;
-  }
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = '';
-  let firstChunk = true;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (firstChunk) {
-      firstChunk = false;
-      onFirstChunk?.();
-    }
-    buffer += decoder.decode(value, { stream: true });
-    // The text stream protocol sends raw text chunks; no framing to parse.
-    pendingAssistantText = buffer;
-    scheduleStreamRender(bubble);
   }
 }
 
@@ -922,6 +882,23 @@ async function fetchAndRenderCount() {
 }
 
 /**
+ * Fire-and-forget increment of the global chat counter after a successful
+ * Cloudflare AI Search response. Never throws or blocks the chat UI.
+ */
+async function incrementAndRenderCount() {
+  try {
+    const res = await fetch(CHAT_COUNT_ENDPOINT, { method: 'POST' });
+    if (!res.ok) return;
+    const data = (await res.json()) as { count?: number | null };
+    if (typeof data.count === 'number' && data.count > 0) {
+      renderCount(data.count);
+    }
+  } catch {
+    /* non-fatal — counter failure never breaks chat */
+  }
+}
+
+/**
  * Render the count into the badge with a count-up animation from the
  * previously displayed value. The phrase: "AI answered N JMeter questions".
  */
@@ -1021,22 +998,6 @@ async function safeText(res: Response): Promise<string> {
   } catch {
     return '';
   }
-}
-
-function parseSourcesHeader(header: string): { title: string; url: string }[] {
-  const out: { title: string; url: string }[] = [];
-  // Sources are comma-separated: "title1|url1,title2|url2"
-  // URLs contain no commas, so splitting on commas is safe.
-  for (const part of header.split(',')) {
-    const raw = part.trim();
-    if (!raw) continue;
-    const sep = raw.lastIndexOf('|');
-    if (sep <= 0) continue;
-    const title = raw.slice(0, sep).trim();
-    const url = raw.slice(sep + 1).trim();
-    if (title && url) out.push({ title, url });
-  }
-  return out;
 }
 
 function uid(): string {
