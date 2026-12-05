@@ -79,6 +79,7 @@ export const sidebar = [
           'aria-label': 'Docs MCP — Connect your AI agent',
         },
       },
+      { label: 'Developer Portal', link: '/developers' },
       { label: 'Get Started', link: '/getting-started/get-started' },
     ],
   },

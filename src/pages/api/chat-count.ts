@@ -8,6 +8,7 @@
  */
 
 import { getChatCount, incrementChatCount } from '../../lib/counter.mjs';
+import { buildApiErrorResponse } from '../../lib/agent-negotiation.mjs';
 
 export const prerender = false;
 
@@ -34,9 +35,12 @@ export async function GET() {
 
 export async function POST({ request }: { request: Request }) {
   if (!isSameOrigin(request)) {
-    return new Response(JSON.stringify({ error: 'Forbidden' }), {
+    return buildApiErrorResponse({
       status: 403,
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      code: 'FORBIDDEN_ORIGIN',
+      error: 'Forbidden',
+      message: 'POST /api/chat-count only accepts same-origin requests from docs.jmeter.ai.',
+      hint: 'Send a GET request to read the counter publicly, or invoke POST from https://docs.jmeter.ai.',
     });
   }
 

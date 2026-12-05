@@ -1,0 +1,54 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://docs.jmeter.ai/api/mcp",
+      "service-desc": [
+        {
+          "href": "https://docs.jmeter.ai/openapi.json",
+          "type": "application/openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://docs.jmeter.ai/developers/",
+          "type": "text/html"
+        },
+        {
+          "href": "https://docs.jmeter.ai/mcp/",
+          "type": "text/html"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://docs.jmeter.ai/api/mcp",
+          "type": "application/json"
+        }
+      ]
+    },
+    {
+      "anchor": "https://docs.jmeter.ai/api/sandbox/health",
+      "service-desc": [
+        {
+          "href": "https://docs.jmeter.ai/openapi.json",
+          "type": "application/openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://docs.jmeter.ai/developers/",
+          "type": "text/html"
+        },
+        {
+          "href": "https://docs.jmeter.ai/tools/correlation-sandbox/",
+          "type": "text/html"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://docs.jmeter.ai/api/sandbox/health",
+          "type": "application/json"
+        }
+      ]
+    }
+  ]
+}

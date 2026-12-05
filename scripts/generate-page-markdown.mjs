@@ -16,6 +16,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { JSDOM } from 'jsdom';
 import { htmlToMarkdown } from '../src/lib/page-export.mjs';
+import { buildHomepageMarkdown } from '../src/lib/agent-negotiation.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -137,7 +138,12 @@ function main() {
   for (const file of collectIndexHtml(assetsDir)) {
     const pagePath = pagePathFor(path.relative(assetsDir, file));
     if (pagePath === '/') {
-      skipped++;
+      fs.writeFileSync(
+        path.join(path.dirname(file), 'index.md'),
+        buildHomepageMarkdown(),
+        'utf8',
+      );
+      written++;
       continue;
     }
     const markdown = convertPageHtml(fs.readFileSync(file, 'utf8'), pagePath);

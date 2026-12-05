@@ -1,0 +1,541 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "docs.jmeter.ai API",
+    "version": "1.0.0",
+    "summary": "Public APIs for Apache JMeter documentation, MCP tools, and the hosted JMeter correlation practice sandbox.",
+    "description": "Free, keyless public APIs powering docs.jmeter.ai — including the Streamable HTTP MCP server (16 JMeter docs, converter, linter, and sizing tools), aggregated MCP analytics, Ask AI utilities, and a stateless HTTP correlation practice sandbox.",
+    "contact": {
+      "name": "QAInsights / docs.jmeter.ai",
+      "url": "https://docs.jmeter.ai/developers/"
+    },
+    "license": {
+      "name": "Apache-2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://docs.jmeter.ai",
+      "description": "Production server"
+    }
+  ],
+  "externalDocs": {
+    "description": "Developer Portal & Quickstart Guides",
+    "url": "https://docs.jmeter.ai/developers/"
+  },
+  "tags": [
+    {
+      "name": "MCP",
+      "description": "Model Context Protocol Streamable HTTP server and usage analytics"
+    },
+    {
+      "name": "Sandbox",
+      "description": "Hosted stateless HTTP correlation & practice target for JMeter scripts"
+    },
+    {
+      "name": "Ask AI",
+      "description": "Public counters and shareable conversation threads for Ask AI"
+    }
+  ],
+  "paths": {
+    "/api/mcp": {
+      "get": {
+        "operationId": "getMcpDiscovery",
+        "tags": ["MCP"],
+        "summary": "Discover MCP server metadata and available tools",
+        "description": "Returns server name, version, transport details, and the list of 16 available MCP tools. Requests with `Accept: text/event-stream` return HTTP 405 JSON because this endpoint is stateless.",
+        "responses": {
+          "200": {
+            "description": "MCP server discovery metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpDiscovery"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "SSE stream not supported on stateless MCP endpoint",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (120 requests/min per IP)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "invokeMcpJsonRpc",
+        "tags": ["MCP"],
+        "summary": "Send a JSON-RPC 2.0 MCP request",
+        "description": "Stateless Streamable HTTP MCP endpoint supporting `initialize`, `tools/list`, `tools/call`, and `ping`. Free and keyless (120 req/min per IP).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonRpcRequest"
+              },
+              "example": {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "tools/call",
+                "params": {
+                  "name": "search_jmeter_docs",
+                  "arguments": {
+                    "query": "correlation dynamic values"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "JSON-RPC 2.0 response payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jsonrpc": { "type": "string", "const": "2.0" },
+                    "id": { "type": ["string", "integer", "null"] },
+                    "result": { "type": "object" },
+                    "error": { "type": "object" }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonRpcErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "MCP request processing error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteMcpSession",
+        "tags": ["MCP"],
+        "summary": "Session termination (not applicable — stateless server)",
+        "description": "Always returns HTTP 405 JSON because the MCP server is stateless and has no server-side sessions.",
+        "responses": {
+          "405": {
+            "description": "Stateless server has no sessions to delete",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp-stats": {
+      "get": {
+        "operationId": "getMcpStats",
+        "tags": ["MCP"],
+        "summary": "Get aggregated Docs MCP tool usage statistics",
+        "description": "Returns read-only aggregated tool usage metrics from Cloudflare Workers Analytics Engine, edge-cached for 5 minutes.",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "description": "Lookback window in days (integer between 1 and 90, default 30).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 30
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aggregated MCP usage statistics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid days query parameter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/chat-count": {
+      "get": {
+        "operationId": "getChatCount",
+        "tags": ["Ask AI"],
+        "summary": "Get global Ask AI question counter",
+        "responses": {
+          "200": {
+            "description": "Current question count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["count"],
+                  "properties": {
+                    "count": { "type": "integer", "minimum": 0 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "incrementChatCount",
+        "tags": ["Ask AI"],
+        "summary": "Increment global Ask AI question counter (same-origin only)",
+        "responses": {
+          "200": {
+            "description": "Updated question count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["count"],
+                  "properties": {
+                    "count": { "type": "integer", "minimum": 0 }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cross-origin request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/share": {
+      "post": {
+        "operationId": "createSharedConversation",
+        "tags": ["Ask AI"],
+        "summary": "Publish a shareable Ask AI conversation thread",
+        "description": "Saves a validated Ask AI conversation and returns its public shareable URL. Protected by Cloudflare Turnstile or a signed session cookie and per-IP rate limiting.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["messages"],
+                "properties": {
+                  "messages": {
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                      "type": "object",
+                      "required": ["role", "content"],
+                      "properties": {
+                        "role": { "type": "string", "enum": ["user", "assistant"] },
+                        "content": { "type": "string", "minLength": 1 }
+                      }
+                    }
+                  },
+                  "turnstileToken": {
+                    "type": "string",
+                    "description": "Cloudflare Turnstile verification token (optional when a valid signed session cookie is present)."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Conversation saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id", "url"],
+                  "properties": {
+                    "id": { "type": "string" },
+                    "url": { "type": "string", "format": "uri" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON or payload validation error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "403": {
+            "description": "Bot verification failed",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "429": {
+            "description": "Per-IP share rate limit exceeded",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          },
+          "503": {
+            "description": "Conversation storage temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sandbox/health": {
+      "get": {
+        "operationId": "getSandboxHealth",
+        "tags": ["Sandbox"],
+        "summary": "Check hosted JMeter Correlation Sandbox status and available flows",
+        "responses": {
+          "200": {
+            "description": "Sandbox is ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["service", "status", "flows", "docs"],
+                  "properties": {
+                    "service": { "type": "string" },
+                    "status": { "type": "string", "const": "READY" },
+                    "flows": {
+                      "type": "array",
+                      "items": { "type": "string" }
+                    },
+                    "docs": { "type": "string", "format": "uri" }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Sandbox rate limit reached",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApiError" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sandbox/flow1/login-page": {
+      "get": {
+        "operationId": "sandboxFlow1LoginPage",
+        "tags": ["Sandbox"],
+        "summary": "Flow 1 Step 1: Fetch HTML login form with dynamic csrf_token and session cookie",
+        "responses": {
+          "200": {
+            "description": "HTML login page with dynamic hidden csrf_token and Set-Cookie header",
+            "content": {
+              "text/html": {
+                "schema": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sandbox/flow1/login": {
+      "post": {
+        "operationId": "sandboxFlow1Login",
+        "tags": ["Sandbox"],
+        "summary": "Flow 1 Step 2: Submit correlated csrf_token and JMETER_SANDBOX_SID cookie",
+        "responses": {
+          "200": {
+            "description": "Correlation succeeded",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "additionalProperties": true }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing or invalid correlated CSRF token or cookie",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "additionalProperties": true }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sandbox/flow4/chaos": {
+      "get": {
+        "operationId": "sandboxFlow4Chaos",
+        "tags": ["Sandbox"],
+        "summary": "Flow 4: Practice HTTP 429 rate-limit handling and HTTP 200 soft-error JSON assertions",
+        "parameters": [
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["soft_error", "429", "healthy"],
+              "default": "soft_error"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Healthy response or HTTP 200 soft-error JSON payload",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "additionalProperties": true }
+              }
+            }
+          },
+          "429": {
+            "description": "Simulated HTTP 429 Too Many Requests with Retry-After header",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object", "additionalProperties": true }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "required": ["error", "code", "message", "hint", "docs"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "Short error summary."
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code (e.g. ENDPOINT_NOT_FOUND, METHOD_NOT_ALLOWED, INVALID_JSON, RATE_LIMITED)."
+          },
+          "message": {
+            "type": "string",
+            "description": "Detailed explanation of the error."
+          },
+          "hint": {
+            "type": "string",
+            "description": "Actionable resolution hint for developers and AI agents."
+          },
+          "docs": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL to relevant API documentation or OpenAPI specification."
+          }
+        }
+      },
+      "McpDiscovery": {
+        "type": "object",
+        "required": ["name", "version", "description", "transport", "endpoint", "auth", "tools", "docs"],
+        "properties": {
+          "name": { "type": "string", "example": "jmeter-docs" },
+          "version": { "type": "string", "example": "1.0.0" },
+          "description": { "type": "string" },
+          "transport": { "type": "string", "const": "streamable-http" },
+          "endpoint": { "type": "string", "format": "uri" },
+          "auth": { "type": "string", "const": "none" },
+          "tools": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "docs": { "type": "string", "format": "uri" }
+        }
+      },
+      "JsonRpcRequest": {
+        "type": "object",
+        "required": ["jsonrpc", "method"],
+        "properties": {
+          "jsonrpc": { "type": "string", "const": "2.0" },
+          "id": { "type": ["string", "integer", "null"] },
+          "method": { "type": "string" },
+          "params": { "type": "object", "additionalProperties": true }
+        }
+      },
+      "JsonRpcErrorResponse": {
+        "type": "object",
+        "required": ["jsonrpc", "id", "error"],
+        "properties": {
+          "jsonrpc": { "type": "string", "const": "2.0" },
+          "id": { "type": ["string", "integer", "null"] },
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "integer" },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
