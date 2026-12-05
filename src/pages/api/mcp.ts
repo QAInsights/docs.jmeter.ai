@@ -17,6 +17,7 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { normalizeDocPath, findChunkByPath } from '../../lib/rag.mjs';
 import { checkMcpRateLimit } from '../../lib/mcp-rate-limit.mjs';
 import { getClientIp } from '../../lib/session.mjs';
+import { buildApiErrorResponse } from '../../lib/agent-negotiation.mjs';
 import {
   createServer,
   SERVER_NAME,
@@ -126,9 +127,13 @@ export async function POST({ request, locals }: { request: Request; locals: any 
       isError: 1,
       telemetryDisabled: reqMeta.telemetryDisabled,
     });
-    return new Response(JSON.stringify({ error: 'MCP request failed: ' + message }), {
+    return buildApiErrorResponse({
       status: 500,
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      code: 'MCP_REQUEST_FAILED',
+      error: 'MCP request failed: ' + message,
+      message: 'MCP request failed: ' + message,
+      hint: 'Send a valid JSON-RPC 2.0 payload with Content-Type: application/json and Accept: application/json, text/event-stream.',
+      docs: 'https://docs.jmeter.ai/mcp/',
     });
   }
 }
@@ -160,18 +165,18 @@ export async function GET({ request }: { request: Request }) {
       isError: 1,
       telemetryDisabled: reqMeta.telemetryDisabled,
     });
-    return new Response(
-      JSON.stringify({ error: 'This stateless MCP endpoint does not offer an SSE listening stream.' }),
-      {
-        status: 405,
-        headers: {
-          'Content-Type': 'application/json',
-          'Cache-Control': 'no-store',
-          Allow: 'GET, POST',
-          Vary: 'Accept',
-        },
+    return buildApiErrorResponse({
+      status: 405,
+      code: 'SSE_NOT_SUPPORTED',
+      error: 'This stateless MCP endpoint does not offer an SSE listening stream.',
+      message: 'This stateless MCP endpoint does not offer an SSE listening stream.',
+      hint: 'Use POST /api/mcp with JSON-RPC 2.0 requests, or GET /api/mcp with Accept: application/json for server discovery.',
+      docs: 'https://docs.jmeter.ai/mcp/',
+      headers: {
+        Allow: 'GET, POST',
+        Vary: 'Accept',
       },
-    );
+    });
   }
 
   writeMcpEvent({
@@ -345,11 +350,14 @@ function acceptsEventStream(request: Request): boolean {
 
 /** Stateless server: there are no sessions to terminate. */
 export function DELETE() {
-  return new Response(JSON.stringify({ error: 'Stateless MCP server: no sessions to delete.' }), {
+  return buildApiErrorResponse({
     status: 405,
+    code: 'METHOD_NOT_ALLOWED',
+    error: 'Stateless MCP server: no sessions to delete.',
+    message: 'Stateless MCP server: no sessions to delete.',
+    hint: 'Use POST /api/mcp for JSON-RPC 2.0 tool calls or GET /api/mcp for server discovery.',
+    docs: 'https://docs.jmeter.ai/mcp/',
     headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
       Allow: 'GET, POST',
     },
   });

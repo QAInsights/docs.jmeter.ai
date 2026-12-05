@@ -33,8 +33,11 @@ async function dispatchSandbox({ request }: { request: Request }) {
       JSON.stringify(
         {
           status: 'RATE_LIMITED',
+          code: 'RATE_LIMITED',
           error: `Cloud sandbox rate limit reached. Retry after ${rate.retryAfter}s.`,
+          message: `Cloud sandbox rate limit reached. Retry after ${rate.retryAfter}s.`,
           hint: 'The hosted /api/sandbox endpoint is intended for 1-thread correlation debugging. For high-RPS load tests, download jmeter-sandbox.mjs from https://docs.jmeter.ai/tools/correlation-sandbox/ and run node jmeter-sandbox.mjs locally.',
+          docs: 'https://docs.jmeter.ai/openapi.json',
         },
         null,
         2,

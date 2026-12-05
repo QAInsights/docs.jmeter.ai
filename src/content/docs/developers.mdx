@@ -1,0 +1,139 @@
+---
+title: "Developer Portal"
+seoTitle: "Developer Portal — APIs, OpenAPI Spec, Quickstarts & Sandbox | docs.jmeter.ai"
+description: "Build integrations and AI agent workflows with docs.jmeter.ai APIs: keyless access, OpenAPI 3.1 spec, MCP quickstarts, JSON errors, and live JMeter sandbox."
+keywords:
+  - JMeter API
+  - docs.jmeter.ai OpenAPI
+  - JMeter developer portal
+  - JMeter MCP server
+  - JMeter correlation sandbox
+  - Markdown content negotiation
+difficulty: beginner
+guideType: reference
+estimatedReadTime: "5 min read"
+---
+
+Welcome to the **docs.jmeter.ai Developer Portal**. Every API, MCP tool, Markdown feed, and sandbox endpoint on this site is **free, open, and keyless** so developers and AI agents can integrate immediately without creating an account.
+
+## Machine-Readable Discovery
+
+| Resource | URL | Format |
+| :--- | :--- | :--- |
+| OpenAPI 3.1 Specification | [`/openapi.json`](/openapi.json) | `application/json` |
+| RFC 9727 API Catalog | [`/.well-known/api-catalog`](/.well-known/api-catalog) | `application/linkset+json` |
+| LLM Documentation Index | [`/llms.txt`](/llms.txt) | `text/plain` |
+| Full Documentation Corpus | [`/llms-full.txt`](/llms-full.txt) | `text/plain` |
+| MCP Server Endpoint | [`/api/mcp`](/api/mcp) | Streamable HTTP (JSON-RPC 2.0) |
+
+## API Keys & Access Control
+
+No API key, OAuth token, or signup is required to call the public `docs.jmeter.ai` APIs:
+
+- **Authentication**: Keyless (`auth: "none"`). You can call `/api/mcp`, `/api/mcp-stats`, `/api/sandbox/*`, and `GET /api/chat-count` directly.
+- **Fair-use rate limits**: `/api/mcp` and `/api/sandbox/*` enforce a per-IP limit of **120 requests/minute**. Exceeding the limit returns HTTP `429` with a `Retry-After` header.
+- **Protected write endpoints**: `POST /api/share` requires a Cloudflare Turnstile token or signed session cookie; `POST /api/chat-count` accepts same-origin requests from `https://docs.jmeter.ai` only.
+
+## Quickstart Guides
+
+### 1. Discover & Call the MCP Server (16 Tools)
+
+Inspect server metadata and available tools:
+
+```bash
+curl -sS https://docs.jmeter.ai/api/mcp | jq .
+```
+
+Invoke a tool over Streamable HTTP JSON-RPC 2.0 (for example, `search_jmeter_docs`):
+
+```bash
+curl -sS -X POST https://docs.jmeter.ai/api/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "search_jmeter_docs",
+      "arguments": { "query": "correlation dynamic values" }
+    }
+  }'
+```
+
+For one-click client installation in Claude Code, Cursor, VS Code, or Qwen Code, see the [Docs MCP Server guide](/mcp/).
+
+### 2. Fetch Any Page as Markdown
+
+Request the homepage or any documentation URL with `Accept: text/markdown` to receive clean Markdown with `Vary: Accept`:
+
+```bash
+curl -sS -i -H 'Accept: text/markdown' https://docs.jmeter.ai/
+curl -sS -i -H 'Accept: text/markdown' https://docs.jmeter.ai/user-manual/best-practices/
+```
+
+### 3. Inspect Aggregated MCP Usage Stats
+
+```bash
+curl -sS 'https://docs.jmeter.ai/api/mcp-stats?days=30'
+```
+
+## API Endpoints Overview
+
+| Endpoint | Methods | Purpose |
+| :--- | :--- | :--- |
+| `/api/mcp` | `GET`, `POST` | MCP server discovery (`GET`) and JSON-RPC 2.0 tool calls (`POST`) |
+| `/api/mcp-stats` | `GET` | Aggregated MCP tool usage statistics (`?days=1..90`) |
+| `/api/sandbox/health` | `GET` | Hosted JMeter Correlation Sandbox readiness and flow list |
+| `/api/sandbox/flow1/*` – `flow4/*` | `GET`, `POST` | Stateless correlation targets (CSRF, JWT/OAuth, ViewState, chaos/429) |
+| `/api/chat-count` | `GET`, `POST` | Global Ask AI question counter (`POST` is same-origin only) |
+| `/api/share` | `POST` | Save a shareable Ask AI conversation thread (Turnstile-protected) |
+
+For full request/response schemas, download [`/openapi.json`](/openapi.json).
+
+## Structured JSON Error Format
+
+All `/api/*` endpoints return structured JSON errors (never HTML error pages) with machine-readable codes and actionable resolution hints:
+
+```json
+{
+  "error": "API endpoint not found: GET /api/unknown",
+  "code": "ENDPOINT_NOT_FOUND",
+  "message": "No API endpoint matches GET /api/unknown.",
+  "hint": "Inspect available endpoints in https://docs.jmeter.ai/openapi.json or visit https://docs.jmeter.ai/developers/.",
+  "docs": "https://docs.jmeter.ai/openapi.json"
+}
+```
+
+## Sandbox Environment
+
+Test JMeter correlation extractors, assertions, and retry logic live against our hosted stateless sandbox at `/api/sandbox/*` — or explore all four flows visually in the [Interactive Correlation Sandbox](/tools/correlation-sandbox/).
+
+Verify the sandbox is ready:
+
+```bash
+curl -sS https://docs.jmeter.ai/api/sandbox/health
+```
+
+Run Flow 1 (HTML CSRF token + `Set-Cookie` correlation):
+
+```bash
+# Step 1: Fetch dynamic csrf_token and JMETER_SANDBOX_SID cookie
+curl -sS -i https://docs.jmeter.ai/api/sandbox/flow1/login-page
+
+# Step 2: Submit the extracted token and cookie
+curl -sS -X POST https://docs.jmeter.ai/api/sandbox/flow1/login \
+  -H 'Content-Type: application/x-www-form-urlencoded' \
+  -H 'Cookie: JMETER_SANDBOX_SID=<sid_from_step_1>' \
+  -d 'username=perf_engineer&csrf_token=<csrf_from_step_1>'
+```
+
+Run Flow 4 (HTTP 429 & HTTP 200 soft-error assertion testing):
+
+```bash
+curl -sS 'https://docs.jmeter.ai/api/sandbox/flow4/chaos?mode=soft_error'
+curl -sS -i 'https://docs.jmeter.ai/api/sandbox/flow4/chaos?mode=429'
+curl -sS 'https://docs.jmeter.ai/api/sandbox/flow4/chaos?mode=healthy'
+```
+
+Need high-RPS load testing? Download the zero-dependency local server (`jmeter-sandbox.mjs`) from the [Correlation Sandbox page](/tools/correlation-sandbox/) to run the exact same flows locally with zero rate limits.

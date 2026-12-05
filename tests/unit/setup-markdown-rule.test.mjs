@@ -29,7 +29,7 @@ describe('buildExpression', () => {
 
   it('matches the exact expected expression (golden)', () => {
     expect(buildExpression(['/a/', '/b/'])).toBe(
-      '(any(http.request.headers["accept"][*] contains "text/markdown") and not any(http.request.headers["accept"][*] contains "text/html") and ends_with(http.request.uri.path, "/") and (starts_with(http.request.uri.path, "/a/") or starts_with(http.request.uri.path, "/b/")))',
+      '(any(http.request.headers["accept"][*] contains "text/markdown") and not any(http.request.headers["accept"][*] contains "text/html") and ends_with(http.request.uri.path, "/") and (http.request.uri.path eq "/" or starts_with(http.request.uri.path, "/a/") or starts_with(http.request.uri.path, "/b/")))',
     );
   });
 });
@@ -198,15 +198,23 @@ describe('docs prefixes stay in sync with public/_headers', () => {
     const varySelectors = blocks()
       .filter((b) => b.rules.some((r) => r === 'Vary: Accept'))
       .map((b) => b.selector.replace(/\*$/, ''))
+      .filter((s) => s !== '/' && s !== '/*.md')
       .sort();
     expect(varySelectors).toEqual([...DOCS_PREFIXES].sort());
     expect([...DOCS_PREFIXES].sort()).toEqual(varySelectors);
   });
 
-  it('the /*.md block carries the markdown content-type and noindex', () => {
+  it('the /*.md block carries the markdown content-type, Vary: Accept, and noindex', () => {
     const md = blocks().find((b) => b.selector === '/*.md');
     expect(md).toBeDefined();
     expect(md.rules).toContain('Content-Type: text/markdown; charset=utf-8');
+    expect(md.rules).toContain('Vary: Accept');
     expect(md.rules).toContain('X-Robots-Tag: noindex');
+  });
+
+  it('the root / block carries Vary: Accept', () => {
+    const rootBlock = blocks().find((b) => b.selector === '/');
+    expect(rootBlock).toBeDefined();
+    expect(rootBlock.rules).toContain('Vary: Accept');
   });
 });

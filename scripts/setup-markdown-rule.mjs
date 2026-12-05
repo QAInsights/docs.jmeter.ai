@@ -33,6 +33,7 @@ export const DOCS_PREFIXES = [
   '/tools/',
   '/legal/',
   '/mcp/',
+  '/developers/',
 ];
 
 const RULE_DESCRIPTION =
@@ -50,7 +51,7 @@ export function buildExpression(prefixes) {
     '(any(http.request.headers["accept"][*] contains "text/markdown")' +
     ' and not any(http.request.headers["accept"][*] contains "text/html")' +
     ' and ends_with(http.request.uri.path, "/")' +
-    ` and (${starts}))`
+    ` and (http.request.uri.path eq "/" or ${starts}))`
   );
 }
 

@@ -459,7 +459,11 @@ export function handleSandboxRequest(req = {}) {
 
   return jsonResponse(404, {
     status: 'NOT_FOUND',
+    code: 'SANDBOX_ROUTE_NOT_FOUND',
     error: `Unknown sandbox route: ${method} ${subPath}`,
+    message: `Unknown sandbox route: ${method} ${subPath}`,
+    hint: 'Use GET /api/sandbox/health to verify connectivity, or call one of the routes in availableRoutes. See https://docs.jmeter.ai/openapi.json for full request schemas.',
+    docs: 'https://docs.jmeter.ai/openapi.json',
     availableRoutes: [
       'GET /flow1/login-page',
       'POST /flow1/login',

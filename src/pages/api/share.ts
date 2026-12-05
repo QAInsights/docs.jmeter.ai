@@ -32,6 +32,7 @@ import {
   saveSharedConversation,
   checkShareRateLimit,
 } from '../../lib/share-store.mjs';
+import { buildApiErrorResponse } from '../../lib/agent-negotiation.mjs';
 
 export const prerender = false;
 
@@ -59,12 +60,24 @@ export async function POST({ request }: { request: Request }) {
     rawMessages = body?.messages;
     turnstileToken = typeof body?.turnstileToken === 'string' ? body.turnstileToken : '';
   } catch {
-    return json({ error: 'Invalid JSON body' }, 400);
+    return buildApiErrorResponse({
+      status: 400,
+      code: 'INVALID_JSON',
+      error: 'Invalid JSON body',
+      message: 'The request body could not be parsed as valid JSON.',
+      hint: 'Send Content-Type: application/json with a JSON object containing a non-empty messages array.',
+    });
   }
 
   const validation = validateSharePayload(rawMessages);
   if (!validation.ok) {
-    return json({ error: validation.error }, 400);
+    return buildApiErrorResponse({
+      status: 400,
+      code: 'INVALID_PAYLOAD',
+      error: validation.error,
+      message: validation.error,
+      hint: 'Provide a messages array with alternating user and assistant entries following the /api/share schema.',
+    });
   }
 
   // --- Bot protection: session cookie first, Turnstile fallback ---------
@@ -75,10 +88,13 @@ export async function POST({ request }: { request: Request }) {
   if (!hasValidSession) {
     const verified = await verifyTurnstileToken(turnstileToken, TURNSTILE_SECRET, clientIp);
     if (!verified) {
-      return json(
-        { error: 'Bot verification failed. Please refresh the page and try again.' },
-        403,
-      );
+      return buildApiErrorResponse({
+        status: 403,
+        code: 'BOT_VERIFICATION_FAILED',
+        error: 'Bot verification failed. Please refresh the page and try again.',
+        message: 'Bot verification failed. Please refresh the page and try again.',
+        hint: 'Provide a valid Cloudflare Turnstile token in turnstileToken or reuse a signed session cookie.',
+      });
     }
   }
 
@@ -88,18 +104,24 @@ export async function POST({ request }: { request: Request }) {
   // save path (which already returns 503 when Redis is down).
   const rate = await checkShareRateLimit(clientIp);
   if (rate && !rate.allowed) {
-    return json(
-      { error: 'Too many shared conversations from this network. Please try again later.' },
-      429,
-    );
+    return buildApiErrorResponse({
+      status: 429,
+      code: 'RATE_LIMITED',
+      error: 'Too many shared conversations from this network. Please try again later.',
+      message: 'Too many shared conversations from this network. Please try again later.',
+      hint: 'Wait for the rate-limit window to reset before publishing another shared conversation.',
+    });
   }
 
   const id = await saveSharedConversation(validation.messages);
   if (!id) {
-    return json(
-      { error: 'Sharing is temporarily unavailable. Please try again later.' },
-      503,
-    );
+    return buildApiErrorResponse({
+      status: 503,
+      code: 'STORAGE_UNAVAILABLE',
+      error: 'Sharing is temporarily unavailable. Please try again later.',
+      message: 'Sharing is temporarily unavailable. Please try again later.',
+      hint: 'Conversation storage is temporarily unavailable; retry the request after a short delay.',
+    });
   }
 
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -116,12 +138,5 @@ export async function POST({ request }: { request: Request }) {
   return new Response(JSON.stringify({ id, url: `${origin}/shared/${id}/` }), {
     status: 200,
     headers,
-  });
-}
-
-function json(data: unknown, status: number) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
   });
 }

@@ -4,7 +4,15 @@
 
 ## Markdown access
 
-Every documentation page except the homepage is available as Markdown: append `index.md` to a page URL (e.g. https://docs.jmeter.ai/user-manual/best-practices/index.md) or request the page with an `Accept: text/markdown` header. The full corpus is at https://docs.jmeter.ai/llms-full.txt.
+Every documentation page (including the homepage `/`) is available as Markdown: append `index.md` to a page URL (e.g. https://docs.jmeter.ai/index.md or https://docs.jmeter.ai/user-manual/best-practices/index.md) or request the page with an `Accept: text/markdown` header. The full corpus is at https://docs.jmeter.ai/llms-full.txt.
+
+## Developers & APIs
+
+- [Developer Portal](https://docs.jmeter.ai/developers/): Keyless API overview, quickstart guides, MCP setup, structured JSON errors, and hosted correlation sandbox
+- [OpenAPI 3.1 Specification](https://docs.jmeter.ai/openapi.json): Machine-readable OpenAPI specification for all `/api/*` endpoints
+- [API Catalog (RFC 9727)](https://docs.jmeter.ai/.well-known/api-catalog): Linkset index for automated API discovery
+- [Docs MCP Server](https://docs.jmeter.ai/mcp/): Streamable HTTP MCP endpoint at https://docs.jmeter.ai/api/mcp (16 tools, free, no API key)
+- [Hosted Correlation Sandbox](https://docs.jmeter.ai/api/sandbox/health): Live stateless HTTP practice target for JMeter correlation scripts
 
 ## Tools
 
