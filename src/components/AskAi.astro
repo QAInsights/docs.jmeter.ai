@@ -8,6 +8,8 @@
  * persistence, streaming, and markdown rendering are handled by the
  * client module in src/scripts/ask-ai-chat.ts.
  */
+import { ASK_AI_FOOTER_URL, ASK_AI_HEADER_URL } from '../lib/feather-wand-cta.mjs';
+
 const turnstileSitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY || import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 
 // Shared SVG icons (avoid inlining the same markup multiple times).
@@ -60,10 +62,12 @@ const ArrowIcon = '<svg class="ask-ai-suggestion__arrow" xmlns="http://www.w3.or
     <span class="ask-ai-header__actions">
       <a
         class="ask-ai-install"
-        href="https://github.com/QAInsights/jmeter-ai"
+        href={ASK_AI_HEADER_URL}
         target="_blank"
         rel="noopener noreferrer"
-        title="Install JMeter AI"
+        title="Install Feather Wand for JMeter — 10 free AI messages, no API key"
+        data-fw-cta="ask_ai_header"
+        data-fw-variant="ask_ai_drawer"
       >
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3v12" />
@@ -152,6 +156,18 @@ const ArrowIcon = '<svg class="ask-ai-suggestion__arrow" xmlns="http://www.w3.or
     </div>
     <div class="ask-ai-composer__meta">
       <span id="ask-ai-status">Answers are AI-generated and grounded in JMeter Docs.</span>
+    </div>
+    <div class="ask-ai-fw-cta">
+      <span>Want AI inside JMeter reading your live test plan?</span>
+      <a
+        href={ASK_AI_FOOTER_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-fw-cta="ask_ai_footer"
+        data-fw-variant="ask_ai_drawer"
+      >
+        Install Feather Wand <span aria-hidden="true">↗</span>
+      </a>
     </div>
     <div id="ask-ai-turnstile" class="ask-ai-turnstile" data-sitekey={turnstileSitekey}></div>
   </footer>

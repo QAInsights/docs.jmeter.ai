@@ -8,6 +8,8 @@ import ImageLightbox from './ImageLightbox.astro';
 import PeopleAlsoAsk from './PeopleAlsoAsk.astro';
 import PageFeedback from './PageFeedback.astro';
 import EthicalAd from './EthicalAd.astro';
+import FeatherWandCta from './FeatherWandCta.astro';
+import { FEATHER_WAND_ECOSYSTEM_URL } from '../lib/feather-wand-cta.mjs';
 import logoDark from '../assets/logo-dark.svg';
 import logoLight from '../assets/logo-light.svg';
 
@@ -22,6 +24,7 @@ const isDocPage = !isLandingPage && !isToolPage && !isLegalPage && !is404;
 <div class="doc-footer-wrapper">
   {isDocPage && (
     <>
+      <FeatherWandCta placement="doc" />
       <PeopleAlsoAsk />
       <PageFeedback />
       <DocActions variant="footer" {...Astro.props} />
@@ -85,6 +88,7 @@ const isDocPage = !isLandingPage && !isToolPage && !isLegalPage && !is404;
           <h3 class="footer-col-title">Ecosystem</h3>
           <ul class="footer-links">
             <li><a href="https://jmeter.ai" target="_blank" rel="noopener noreferrer">JMeter AI <span class="footer-ext-arrow" aria-hidden="true">↗</span></a></li>
+            <li><a href={FEATHER_WAND_ECOSYSTEM_URL} target="_blank" rel="noopener noreferrer" data-fw-cta="site_footer" data-fw-variant="ecosystem">Feather Wand Free <span class="footer-ext-arrow" aria-hidden="true">↗</span></a></li>
             <li><a href="https://qainsights.com" target="_blank" rel="noopener noreferrer">QAInsights <span class="footer-ext-arrow" aria-hidden="true">↗</span></a></li>
             <li><a href="https://iamspeed.dev" target="_blank" rel="noopener noreferrer">I Am Speed <span class="footer-ext-arrow" aria-hidden="true">↗</span></a></li>
             <li><a href="https://dosa.dev" target="_blank" rel="noopener noreferrer">Dosa <span class="footer-ext-arrow" aria-hidden="true">↗</span></a></li>
@@ -147,3 +151,27 @@ const isDocPage = !isLandingPage && !isToolPage && !isLegalPage && !is404;
     }
   }
 </style>
+
+<script>
+  (() => {
+    const win = window as Window & {
+      __jmeterFwCtaReady?: boolean;
+      gtag?: (...args: unknown[]) => void;
+    };
+    if (win.__jmeterFwCtaReady) return;
+    win.__jmeterFwCtaReady = true;
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest('a[data-fw-cta]');
+      if (!link || typeof win.gtag !== 'function') return;
+      win.gtag('event', 'feather_wand_cta_click', {
+        placement: link.getAttribute('data-fw-cta') || '',
+        variant: link.getAttribute('data-fw-variant') || '',
+        path: window.location.pathname,
+        link_url: link.getAttribute('href') || '',
+      });
+    });
+  })();
+</script>

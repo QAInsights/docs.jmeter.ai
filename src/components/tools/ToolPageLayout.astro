@@ -5,6 +5,8 @@
  * quick-switch dropdown between tools, and eliminates doc article baggage.
  * Strict Rule: File must remain <= 500 lines.
  */
+import FeatherWandCta from '../FeatherWandCta.astro';
+
 interface Props {
   title: string;
   description: string;
@@ -105,6 +107,8 @@ const ALL_TOOLS = [
   <section class="tool-workspace-section">
     <slot name="tool" />
   </section>
+
+  <FeatherWandCta placement="tool" />
 
   <!-- Documentation & Educational Content -->
   <article class="tool-documentation-section">

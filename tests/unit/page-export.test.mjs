@@ -210,6 +210,7 @@ describe('htmlToMarkdown', () => {
       <div class="sl-heading-wrapper level-h2"><h2 id="x">Section</h2><a class="sl-anchor-link" href="#x"><span class="sl-anchor-icon">#</span></a><button class="heading-copy-link">Copy link</button></div>
       <p>Text with an inline <svg><path d="M0 0"/></svg> icon and a <button>Click me</button>.</p>
       <div data-doc-actions><a href="/x">Action</a></div>
+      <aside data-fw-cta-card="correlation"><p>Skip manual regex</p><a href="https://jmeter.ai/quickstart/">Install Feather Wand</a></aside>
       <select><option>4 GB</option></select>
       <div class="tool"><span>Recommended threads</span><pre><code>x</code></pre></div>
     </article>`);
@@ -218,6 +219,8 @@ describe('htmlToMarkdown', () => {
     expect(md).not.toContain('Copy link');
     expect(md).not.toContain('Click me');
     expect(md).not.toContain('Action');
+    expect(md).not.toContain('Skip manual regex');
+    expect(md).not.toContain('Install Feather Wand');
     expect(md).not.toContain('4 GB');
     expect(md).not.toContain('Recommended threads');
     expect(md).not.toContain('```');
