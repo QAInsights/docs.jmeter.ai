@@ -1,0 +1,214 @@
+---
+import { getFeatherWandCta } from '../lib/feather-wand-cta.mjs';
+
+interface Props {
+  placement?: 'doc' | 'tool';
+}
+
+const { placement = 'doc' } = Astro.props;
+const medium = placement === 'tool' ? 'tool_cta' : 'doc_cta';
+const cta = getFeatherWandCta(Astro.url.pathname, { medium });
+const primaryTrack = placement === 'tool' ? 'tool_primary' : 'doc_primary';
+const secondaryTrack = placement === 'tool' ? 'tool_secondary' : 'doc_secondary';
+---
+
+{cta && (
+  <aside
+    class:list={['fw-cta', `fw-cta--${placement}`]}
+    aria-label="Feather Wand for Apache JMeter"
+    data-fw-cta-card={cta.id}
+  >
+    <div class="fw-cta__eyebrow">
+      <span class="fw-cta__brand">
+        <span class="fw-cta__dot" aria-hidden="true"></span>
+        Feather Wand · Apache JMeter Plugin
+      </span>
+      <span class="fw-cta__badge">{cta.badge}</span>
+    </div>
+
+    <p class="fw-cta__title">{cta.heading}</p>
+    <p class="fw-cta__body">{cta.body}</p>
+
+    <div class="fw-cta__actions">
+      <a
+        class="fw-cta__btn-primary"
+        href={cta.ctaUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-fw-cta={primaryTrack}
+        data-fw-variant={cta.id}
+      >
+        {cta.ctaLabel}
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a
+        class="fw-cta__btn-secondary"
+        href={cta.secondaryUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-fw-cta={secondaryTrack}
+        data-fw-variant={cta.id}
+      >
+        {cta.secondaryLabel}
+      </a>
+    </div>
+
+    <p class="fw-cta__hint">{cta.installHint}</p>
+  </aside>
+)}
+
+<style>
+  .fw-cta {
+    margin: 0;
+    padding: 1.15rem 1.35rem;
+    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 32%, var(--sl-color-gray-5));
+    border-radius: 0.625rem;
+    background: color-mix(in srgb, var(--sl-color-accent-low) 30%, var(--sl-color-gray-6));
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .fw-cta--doc {
+    margin-top: 2rem;
+  }
+
+  .fw-cta--tool {
+    margin: 1.5rem 0;
+  }
+
+  :global(:root[data-theme='light']) .fw-cta {
+    background: color-mix(in srgb, var(--sl-color-accent-low) 65%, var(--sl-color-gray-7));
+    border-color: color-mix(in srgb, var(--sl-color-accent) 26%, var(--sl-color-gray-5));
+  }
+
+  .fw-cta__eyebrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .fw-cta__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--sl-color-accent-high);
+  }
+
+  .fw-cta__dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    background: var(--sl-color-accent);
+    flex-shrink: 0;
+  }
+
+  .fw-cta__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 40%, var(--sl-color-gray-5));
+    background: color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
+    color: var(--sl-color-accent-high);
+    white-space: nowrap;
+  }
+
+  .fw-cta__title {
+    margin: 0 !important;
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--sl-color-white);
+  }
+
+  .fw-cta__body {
+    margin: 0 !important;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--sl-color-gray-2);
+  }
+
+  .fw-cta__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.85rem;
+    margin-top: 0.2rem;
+  }
+
+  .fw-cta__btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: 9999px;
+    background: var(--sl-color-accent-high);
+    color: #1c1917;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none !important;
+    transition: transform var(--mx-base, 150ms) var(--mx-ease, ease),
+      filter var(--mx-base, 150ms) var(--mx-ease, ease);
+  }
+
+  .fw-cta__btn-primary:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  .fw-cta__btn-primary:focus-visible,
+  .fw-cta__btn-secondary:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  :global(:root[data-theme='light']) .fw-cta__btn-primary {
+    background: var(--sl-color-accent);
+    color: #ffffff;
+  }
+
+  .fw-cta__btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.42rem 0.85rem;
+    border-radius: 9999px;
+    border: 1px solid var(--sl-color-gray-4);
+    color: var(--sl-color-gray-1);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none !important;
+    transition: border-color var(--mx-base, 150ms) var(--mx-ease, ease),
+      color var(--mx-base, 150ms) var(--mx-ease, ease),
+      background-color var(--mx-base, 150ms) var(--mx-ease, ease);
+  }
+
+  .fw-cta__btn-secondary:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+    background: color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
+  }
+
+  .fw-cta__hint {
+    margin: 0 !important;
+    font-size: 0.74rem;
+    line-height: 1.4;
+    color: var(--sl-color-gray-3);
+  }
+
+  @media (max-width: 640px) {
+    .fw-cta {
+      padding: 1rem 1.05rem;
+    }
+  }
+</style>

@@ -73,6 +73,7 @@ export function htmlToMarkdown(root) {
       tag === 'textarea' ||
       tag === 'label' ||
       el.hasAttribute('data-doc-actions') ||
+      el.hasAttribute('data-fw-cta-card') ||
       el.classList?.contains('faq-section') ||
       el.classList?.contains('heading-copy-link') ||
       el.classList?.contains('sl-anchor-link') ||
