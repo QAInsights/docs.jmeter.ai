@@ -7,8 +7,11 @@
 
 export const FEATHER_WAND_QUICKSTART_URL = 'https://jmeter.ai/quickstart/';
 export const FEATHER_WAND_FREE_URL = 'https://jmeter.ai/feather-wand-free/';
+export const FEATHER_WAND_MCP_URL = 'https://jmeter.ai/jmeter-mcp-server/';
+export const FEATHER_WAND_INSTALL_WIN = 'irm https://jmeter.ai/install.ps1 | iex';
+export const FEATHER_WAND_INSTALL_UNIX = 'curl -fsSL https://jmeter.ai/install.sh | sh';
 export const FEATHER_WAND_INSTALL_HINT =
-  'Plugins Manager → search "Feather Wand" · JMeter 5.6.3+ on Java 17+';
+  'Or install via Plugins Manager → search "Feather Wand" · JMeter 5.6.3+ on Java 17+';
 
 /**
  * Append consistent UTM attribution parameters before any hash fragment.
@@ -68,10 +71,10 @@ export function normalizeDocPath(pathname) {
  *   heading: string,
  *   body: string,
  *   ctaLabel: string,
- *   ctaTarget: 'quickstart' | 'free',
+ *   ctaTarget: 'quickstart' | 'free' | 'mcp',
  *   ctaHash?: string,
  *   secondaryLabel: string,
- *   secondaryTarget: 'quickstart' | 'free',
+ *   secondaryTarget: 'quickstart' | 'free' | 'mcp',
  *   secondaryHash?: string,
  * }} CtaVariant
  */
@@ -86,7 +89,7 @@ const CTA_VARIANTS = {
     ctaLabel: 'Install Feather Wand',
     ctaTarget: 'quickstart',
     ctaHash: 'plugins-manager',
-    secondaryLabel: 'Try 10 free AI messages',
+    secondaryLabel: 'Try 25 free AI messages/month',
     secondaryTarget: 'free',
   },
   parameterize: {
@@ -97,7 +100,7 @@ const CTA_VARIANTS = {
     ctaLabel: 'Install Feather Wand',
     ctaTarget: 'quickstart',
     ctaHash: 'plugins-manager',
-    secondaryLabel: 'Try 10 free AI messages',
+    secondaryLabel: 'Try 25 free AI messages/month',
     secondaryTarget: 'free',
   },
   workload: {
@@ -108,14 +111,14 @@ const CTA_VARIANTS = {
     ctaLabel: 'Install Feather Wand',
     ctaTarget: 'quickstart',
     ctaHash: 'plugins-manager',
-    secondaryLabel: 'Try 10 free AI messages',
+    secondaryLabel: 'Try 25 free AI messages/month',
     secondaryTarget: 'free',
   },
   'jmx-lint': {
     id: 'jmx-lint',
     badge: 'Free · MIT open source',
     heading: 'Preflight and lint your live test plan in JMeter',
-    body: 'Run Feather Wand Workload Preflight (no API key) to catch heavy listeners, risky CSV EOF settings, and inherited timers directly in the JMeter tree — or ask @lint and @optimize in Feather Wand Free (10 free messages, no API key).',
+    body: 'Run Feather Wand Workload Preflight (no API key) to catch heavy listeners, risky CSV EOF settings, and inherited timers directly in the JMeter tree — or ask @lint and @optimize in Feather Wand Free (25 free messages/month, no API key).',
     ctaLabel: 'Try Feather Wand Free',
     ctaTarget: 'free',
     secondaryLabel: 'Install via Plugins Manager',
@@ -124,9 +127,9 @@ const CTA_VARIANTS = {
   },
   groovy: {
     id: 'groovy',
-    badge: '10 free AI messages',
+    badge: '25 free AI messages/month',
     heading: 'Write and refactor JSR223 Groovy scripts inside JMeter',
-    body: 'Right-click inside JMeter\u2019s JSR223 editor to refactor, format, or inject functions with Feather Wand — or start with 10 free AI chat messages (no API key) using your open test plan as context.',
+    body: 'Right-click inside JMeter\u2019s JSR223 editor to refactor, format, or inject functions with Feather Wand — or start with 25 free AI chat messages/month (no API key) using your open test plan as context.',
     ctaLabel: 'Try Feather Wand Free',
     ctaTarget: 'free',
     secondaryLabel: 'Install via Plugins Manager',
@@ -135,9 +138,9 @@ const CTA_VARIANTS = {
   },
   'plan-build': {
     id: 'plan-build',
-    badge: '10 free AI messages',
+    badge: '25 free AI messages/month',
     heading: 'Build and review test plans with AI inside JMeter',
-    body: 'Feather Wand brings plan-aware AI directly into the Apache JMeter GUI. Start with 10 free chat messages (no API key required), or connect Claude, OpenAI, Gemini, Ollama, or ChatGPT/Codex so Agent Mode can edit your live tree.',
+    body: 'Feather Wand brings plan-aware AI directly into the Apache JMeter GUI. Start with 25 free chat messages/month (no API key required), or connect Claude, OpenAI, Gemini, Ollama, or ChatGPT/Codex so Agent Mode can edit your live tree.',
     ctaLabel: 'Try Feather Wand Free',
     ctaTarget: 'free',
     secondaryLabel: 'Install via Plugins Manager',
@@ -148,18 +151,29 @@ const CTA_VARIANTS = {
     id: 'plugins-mcp',
     badge: 'Free · MIT open source',
     heading: 'Add an AI agent & live MCP server directly to JMeter',
-    body: 'Install Feather Wand from JMeter Plugins Manager for 10 free AI chat messages (no API key), offline Extract this, Parameterize this, and Workload Designer, plus a built-in live-GUI MCP server for Claude Code, Cursor, and Codex.',
+    body: 'Install Feather Wand from JMeter Plugins Manager for 25 free AI chat messages/month (no API key), offline Extract this, Parameterize this, and Workload Designer, plus a built-in live-GUI MCP server for Claude Code, Cursor, and Codex.',
     ctaLabel: 'Install Feather Wand',
     ctaTarget: 'quickstart',
     ctaHash: 'plugins-manager',
     secondaryLabel: 'Try Feather Wand Free',
     secondaryTarget: 'free',
   },
+  'mcp-automation': {
+    id: 'mcp-automation',
+    badge: 'Built-in MCP · No API key',
+    heading: 'Automate JMeter from Claude Code, Cursor, or Codex via MCP',
+    body: 'Feather Wand ships with a built-in live-GUI MCP server (http://127.0.0.1:7397/mcp) exposing 21 test-plan editing, correlation, and smoke-run tools to your coding agent — plus 25 free AI messages/month inside JMeter with no API key.',
+    ctaLabel: 'Install Feather Wand',
+    ctaTarget: 'quickstart',
+    ctaHash: 'one-command',
+    secondaryLabel: 'Explore MCP Server',
+    secondaryTarget: 'mcp',
+  },
   'error-playbooks': {
     id: 'error-playbooks',
-    badge: '10 free AI messages',
+    badge: '25 free AI messages/month',
     heading: 'Debug and repair failing JMeter plans inside JMeter',
-    body: 'Ask Feather Wand Free about your failing sampler or jmeter.log (10 free messages, no API key), or connect a provider to run Make it pass (@fix) — repairing failures in guarded rounds verified by real JMeter runs.',
+    body: 'Ask Feather Wand Free about your failing sampler or jmeter.log (25 free messages/month, no API key), or connect a provider to run Make it pass (@fix) — repairing failures in guarded rounds verified by real JMeter runs.',
     ctaLabel: 'Try Feather Wand Free',
     ctaTarget: 'free',
     secondaryLabel: 'Install via Plugins Manager',
@@ -253,6 +267,14 @@ const VARIANT_EXACT_PATHS = {
     '/topics/jmeter-vs-locust',
     '/topics/jmeter-vs-enterprise',
   ],
+  'mcp-automation': [
+    '/developers',
+    '/topics/ci-cd-load-testing',
+    '/topics/docker-kubernetes',
+    '/topics/programmatic-dsl-plans',
+    '/user-manual/build-programmatic-test-plan',
+    '/user-manual/remote-test',
+  ],
   'error-playbooks': [
     '/topics/troubleshooting',
     '/components/response-assertion',
@@ -300,7 +322,12 @@ function resolveVariantId(normalizedPath) {
 }
 
 function targetUrl(target, hash, medium, content) {
-  const base = target === 'free' ? FEATHER_WAND_FREE_URL : FEATHER_WAND_QUICKSTART_URL;
+  const base =
+    target === 'free'
+      ? FEATHER_WAND_FREE_URL
+      : target === 'mcp'
+        ? FEATHER_WAND_MCP_URL
+        : FEATHER_WAND_QUICKSTART_URL;
   return buildFeatherWandUrl(base, { medium, content, hash });
 }
 
@@ -320,6 +347,7 @@ function targetUrl(target, hash, medium, content) {
  *   secondaryLabel: string,
  *   secondaryUrl: string,
  *   installHint: string,
+ *   installCommands: { windows: string, unix: string },
  * } | null}
  */
 export function getFeatherWandCta(pathname, { medium = 'doc_cta' } = {}) {
@@ -340,5 +368,9 @@ export function getFeatherWandCta(pathname, { medium = 'doc_cta' } = {}) {
     secondaryLabel: variant.secondaryLabel,
     secondaryUrl: targetUrl(variant.secondaryTarget, variant.secondaryHash, medium, variant.id),
     installHint: FEATHER_WAND_INSTALL_HINT,
+    installCommands: {
+      windows: FEATHER_WAND_INSTALL_WIN,
+      unix: FEATHER_WAND_INSTALL_UNIX,
+    },
   };
 }

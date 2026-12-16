@@ -29,6 +29,44 @@ const secondaryTrack = placement === 'tool' ? 'tool_secondary' : 'doc_secondary'
     <p class="fw-cta__title">{cta.heading}</p>
     <p class="fw-cta__body">{cta.body}</p>
 
+    <div
+      class="fw-cta__install"
+      data-fw-install-strip
+      data-fw-variant={cta.id}
+      data-fw-placement={placement}
+    >
+      <div class="fw-cta__install-bar">
+        <span class="fw-cta__install-label">One-command install</span>
+        <div class="fw-cta__os-tabs" role="group" aria-label="Installer platform">
+          <button
+            type="button"
+            class="fw-cta__os-btn"
+            data-fw-os="windows"
+            data-fw-cmd={cta.installCommands.windows}
+            aria-pressed="true"
+          >
+            Windows
+          </button>
+          <button
+            type="button"
+            class="fw-cta__os-btn"
+            data-fw-os="unix"
+            data-fw-cmd={cta.installCommands.unix}
+            aria-pressed="false"
+          >
+            macOS / Linux
+          </button>
+        </div>
+      </div>
+      <div class="fw-cta__cmd-row">
+        <code class="fw-cta__cmd" data-fw-cmd-text>{cta.installCommands.windows}</code>
+        <button type="button" class="fw-cta__copy" data-fw-copy-btn>
+          Copy
+        </button>
+      </div>
+      <span class="fw-cta__sr-only" aria-live="polite" data-fw-copy-status></span>
+    </div>
+
     <div class="fw-cta__actions">
       <a
         class="fw-cta__btn-primary"
@@ -56,6 +94,89 @@ const secondaryTrack = placement === 'tool' ? 'tool_secondary' : 'doc_secondary'
     <p class="fw-cta__hint">{cta.installHint}</p>
   </aside>
 )}
+
+<script>
+  (() => {
+    const ua = navigator.userAgent || '';
+    const platform =
+      (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData
+        ?.platform ||
+      navigator.platform ||
+      '';
+    const osHint = `${platform} ${ua}`;
+    const defaultOs = !/win/i.test(osHint) && /mac|linux|x11/i.test(osHint) ? 'unix' : 'windows';
+
+    document.querySelectorAll<HTMLElement>('[data-fw-install-strip]').forEach((strip) => {
+      if (strip.dataset.fwInstallBound === '1') return;
+      strip.dataset.fwInstallBound = '1';
+
+      const osButtons = strip.querySelectorAll<HTMLButtonElement>('[data-fw-os]');
+      const cmdEl = strip.querySelector<HTMLElement>('[data-fw-cmd-text]');
+      const copyBtn = strip.querySelector<HTMLButtonElement>('[data-fw-copy-btn]');
+      const statusEl = strip.querySelector<HTMLElement>('[data-fw-copy-status]');
+      let activeOs = 'windows';
+
+      const setOs = (os: string) => {
+        activeOs = os === 'unix' ? 'unix' : 'windows';
+        let nextCmd = '';
+        osButtons.forEach((btn) => {
+          const selected = btn.dataset.fwOs === activeOs;
+          btn.setAttribute('aria-pressed', String(selected));
+          if (selected) nextCmd = btn.dataset.fwCmd || '';
+        });
+        if (cmdEl && nextCmd) cmdEl.textContent = nextCmd;
+      };
+
+      if (defaultOs === 'unix') setOs('unix');
+
+      osButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setOs(btn.dataset.fwOs || 'windows');
+          if (statusEl) statusEl.textContent = '';
+        });
+      });
+
+      copyBtn?.addEventListener('click', async () => {
+        const text = cmdEl?.textContent?.trim() || '';
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          } catch {
+            if (statusEl) statusEl.textContent = 'Copy unavailable; select and copy command manually.';
+            return;
+          }
+        }
+
+        const win = window as Window & { gtag?: (...args: unknown[]) => void };
+        if (typeof win.gtag === 'function') {
+          win.gtag('event', 'feather_wand_install_copy', {
+            placement: strip.dataset.fwPlacement || '',
+            variant: strip.dataset.fwVariant || '',
+            os: activeOs,
+            path: window.location.pathname,
+          });
+        }
+
+        const original = copyBtn.textContent;
+        copyBtn.textContent = 'Copied!';
+        if (statusEl) statusEl.textContent = 'Copied install command to clipboard.';
+        window.setTimeout(() => {
+          copyBtn.textContent = original;
+        }, 2000);
+      });
+    });
+  })();
+</script>
 
 <style>
   .fw-cta {
@@ -135,6 +256,129 @@ const secondaryTrack = placement === 'tool' ? 'tool_secondary' : 'doc_secondary'
     font-size: 0.875rem;
     line-height: 1.55;
     color: var(--sl-color-gray-2);
+  }
+
+  .fw-cta__install {
+    border: 1px solid color-mix(in srgb, var(--sl-color-accent) 24%, var(--sl-color-gray-5));
+    border-radius: 0.5rem;
+    background: var(--sl-color-gray-6);
+    padding: 0.6rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  :global(:root[data-theme='light']) .fw-cta__install {
+    background: var(--sl-color-gray-7);
+    border-color: color-mix(in srgb, var(--sl-color-accent) 22%, var(--sl-color-gray-5));
+  }
+
+  .fw-cta__install-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .fw-cta__install-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--sl-color-gray-3);
+  }
+
+  .fw-cta__os-tabs {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+
+  .fw-cta__os-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--sl-color-gray-3);
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    padding: 0.22rem 0.55rem;
+    cursor: pointer;
+    transition: color var(--mx-base, 150ms) var(--mx-ease, ease),
+      border-color var(--mx-base, 150ms) var(--mx-ease, ease),
+      background-color var(--mx-base, 150ms) var(--mx-ease, ease);
+  }
+
+  .fw-cta__os-btn:hover {
+    color: var(--sl-color-white);
+  }
+
+  .fw-cta__os-btn[aria-pressed='true'] {
+    border-color: color-mix(in srgb, var(--sl-color-accent) 45%, var(--sl-color-gray-4));
+    background: color-mix(in srgb, var(--sl-color-accent) 14%, transparent);
+    color: var(--sl-color-white);
+  }
+
+  .fw-cta__cmd-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+
+  .fw-cta__cmd {
+    font-family: var(--sl-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--sl-color-white);
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    word-break: break-all;
+    flex: 1 1 12rem;
+  }
+
+  .fw-cta__copy {
+    appearance: none;
+    flex-shrink: 0;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 0.375rem;
+    background: transparent;
+    color: var(--sl-color-gray-1);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    padding: 0.28rem 0.65rem;
+    cursor: pointer;
+    transition: border-color var(--mx-base, 150ms) var(--mx-ease, ease),
+      color var(--mx-base, 150ms) var(--mx-ease, ease),
+      background-color var(--mx-base, 150ms) var(--mx-ease, ease);
+  }
+
+  .fw-cta__copy:hover {
+    border-color: var(--sl-color-accent);
+    color: var(--sl-color-white);
+    background: color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
+  }
+
+  .fw-cta__os-btn:focus-visible,
+  .fw-cta__copy:focus-visible {
+    outline: 2px solid var(--sl-color-accent);
+    outline-offset: 2px;
+  }
+
+  .fw-cta__sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   .fw-cta__actions {
