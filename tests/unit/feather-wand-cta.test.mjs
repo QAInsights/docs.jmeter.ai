@@ -7,6 +7,9 @@ import {
   ASK_AI_HEADER_URL,
   FEATHER_WAND_ECOSYSTEM_URL,
   FEATHER_WAND_FREE_URL,
+  FEATHER_WAND_INSTALL_UNIX,
+  FEATHER_WAND_INSTALL_WIN,
+  FEATHER_WAND_MCP_URL,
   FEATHER_WAND_QUICKSTART_URL,
   buildFeatherWandUrl,
   getFeatherWandCta,
@@ -153,6 +156,42 @@ describe('getFeatherWandCta contextual mappings', () => {
     }
   });
 
+  it('maps CI/CD, Docker, programmatic, remote, and developer pages to the mcp-automation variant', () => {
+    for (const p of [
+      '/developers/',
+      '/topics/ci-cd-load-testing/',
+      '/topics/docker-kubernetes/',
+      '/topics/programmatic-dsl-plans/',
+      '/user-manual/build-programmatic-test-plan/',
+      '/user-manual/remote-test/',
+    ]) {
+      const cta = getFeatherWandCta(p);
+      expect(cta, p).not.toBeNull();
+      expect(cta.id).toBe('mcp-automation');
+      expect(cta.body).toContain('MCP');
+      expect(cta.body).toContain('25 free');
+
+      const primary = new URL(cta.ctaUrl);
+      expect(`${primary.origin}${primary.pathname}`).toBe(FEATHER_WAND_QUICKSTART_URL);
+      expect(primary.hash).toBe('#one-command');
+      expect(primary.searchParams.get('utm_content')).toBe('mcp-automation');
+
+      const secondary = new URL(cta.secondaryUrl);
+      expect(`${secondary.origin}${secondary.pathname}`).toBe(FEATHER_WAND_MCP_URL);
+      expect(secondary.searchParams.get('utm_source')).toBe('docs.jmeter.ai');
+      expect(secondary.searchParams.get('utm_content')).toBe('mcp-automation');
+    }
+  });
+
+  it('returns Windows and Unix one-command installer snippets on every CTA', () => {
+    const cta = getFeatherWandCta('/developers/');
+    expect(cta).not.toBeNull();
+    expect(cta.installCommands).toEqual({
+      windows: FEATHER_WAND_INSTALL_WIN,
+      unix: FEATHER_WAND_INSTALL_UNIX,
+    });
+  });
+
   it('maps error playbooks and troubleshooting pages to the error-playbooks variant', () => {
     for (const p of [
       '/topics/errors/',
@@ -166,7 +205,7 @@ describe('getFeatherWandCta contextual mappings', () => {
       expect(cta.id).toBe('error-playbooks');
       expect(cta.body).toContain('@fix');
       expect(cta.body).toContain('Make it pass');
-      expect(cta.body).toContain('10 free');
+      expect(cta.body).toContain('25 free');
     }
   });
 
