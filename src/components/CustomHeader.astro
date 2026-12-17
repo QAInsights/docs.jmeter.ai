@@ -13,12 +13,14 @@ import SiteTitle from 'lucode-starlight/components/overrides/SiteTitle.astro';
 import NavBar from '../../node_modules/lucode-starlight/components/overrides/parts/NavBar.astro';
 import MobileMenuToggle from '../../node_modules/lucode-starlight/components/overrides/parts/MobileMenuToggle.astro';
 import AskAi from './AskAi.astro';
+import TopPluginsBanner from './TopPluginsBanner.astro';
 
 /** render the `Search` component if Pagefind is enabled or the default search component has been overridden. */
 const shouldRenderSearch =
     config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
 ---
 
+<TopPluginsBanner />
 <MobileMenuToggle />
 
 <div class="header-grid">
