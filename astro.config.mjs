@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
@@ -23,7 +24,7 @@ const algoliaAppId = env.PUBLIC_ALGOLIA_APP_ID || 'placeholder-app-id';
 const algoliaApiKey = env.PUBLIC_ALGOLIA_API_KEY || 'placeholder-api-key';
 const algoliaIndexName = env.PUBLIC_ALGOLIA_INDEX_NAME || 'placeholder-index';
 
-const noindexPaths = findNoindexPaths('./src/content/docs');
+const noindexPaths = findNoindexPaths(fileURLToPath(new URL('./src/content/docs', import.meta.url)));
 
 export default defineConfig({
   site: 'https://docs.jmeter.ai',
