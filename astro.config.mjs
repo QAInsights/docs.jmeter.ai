@@ -5,11 +5,13 @@ import starlight from '@astrojs/starlight';
 import lucode from 'lucode-starlight';
 import starlightDocSearch from '@astrojs/starlight-docsearch';
 import cloudflare from '@astrojs/cloudflare';
+import sitemap from '@astrojs/sitemap';
 
 EventEmitter.defaultMaxListeners = 30;
 import { loadEnv } from 'vite';
 import { sidebar } from './src/sidebar.mjs';
 import remarkImageOptimize from './src/remark-image-optimize.mjs';
+import { findNoindexPaths } from './src/lib/noindex-pages.mjs';
 
 const env = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
 
@@ -20,6 +22,8 @@ const env = loadEnv(process.env.NODE_ENV || 'development', process.cwd(), '');
 const algoliaAppId = env.PUBLIC_ALGOLIA_APP_ID || 'placeholder-app-id';
 const algoliaApiKey = env.PUBLIC_ALGOLIA_API_KEY || 'placeholder-api-key';
 const algoliaIndexName = env.PUBLIC_ALGOLIA_INDEX_NAME || 'placeholder-index';
+
+const noindexPaths = findNoindexPaths('./src/content/docs');
 
 export default defineConfig({
   site: 'https://docs.jmeter.ai',
@@ -83,6 +87,10 @@ export default defineConfig({
       },
       lastUpdated: true,
       sidebar,
+    }),
+    // Replaces Starlight's default sitemap so noindexed pages can be left out.
+    sitemap({
+      filter: (page) => !noindexPaths.has(new URL(page).pathname),
     }),
   ],
 });
