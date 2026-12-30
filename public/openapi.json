@@ -228,37 +228,6 @@
             }
           }
         }
-      },
-      "post": {
-        "operationId": "incrementChatCount",
-        "tags": ["Ask AI"],
-        "summary": "Increment global Ask AI question counter (same-origin only)",
-        "responses": {
-          "200": {
-            "description": "Updated question count",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": ["count"],
-                  "properties": {
-                    "count": { "type": "integer", "minimum": 0 }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Cross-origin request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
       }
     },
     "/api/share": {

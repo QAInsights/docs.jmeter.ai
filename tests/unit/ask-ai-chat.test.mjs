@@ -1,28 +1,6 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_CF_AI_SEARCH_ENDPOINT } from '../../src/lib/cf-ai-search.mjs';
-
-function makeCfSseResponse({ chunks = [], tokens = [] }) {
-  const encoder = new TextEncoder();
-  const body = new ReadableStream({
-    start(controller) {
-      if (chunks.length) {
-        controller.enqueue(encoder.encode(`event: chunks\ndata: ${JSON.stringify(chunks)}\n\n`));
-      }
-      for (const token of tokens) {
-        controller.enqueue(
-          encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: token } }] })}\n\n`),
-        );
-      }
-      controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-      controller.close();
-    },
-  });
-  return new Response(body, {
-    headers: { 'Content-Type': 'text/event-stream' },
-  });
-}
 
 function installChatDom() {
   document.body.innerHTML = `
@@ -95,25 +73,33 @@ describe('Ask AI share button state', () => {
     expect(share.disabled).toBe(true);
   });
 
-  it('enables sharing after a streamed answer completes and increments counter', async () => {
-    global.fetch = vi.fn(async (url, opts) => {
+  it('enables sharing after a streamed answer completes', async () => {
+    const chunks = [
+      'A JMeter **Thread Group** ',
+      'defines virtual users and ramp-up.',
+    ];
+    global.fetch = vi.fn(async (url) => {
       if (url === '/api/chat-count') {
-        return new Response(JSON.stringify({ count: opts?.method === 'POST' ? 42 : 41 }), {
+        return new Response(JSON.stringify({ count: 0 }), {
           headers: { 'Content-Type': 'application/json' },
         });
       }
-      if (url !== DEFAULT_CF_AI_SEARCH_ENDPOINT) throw new Error(`Unexpected fetch: ${url}`);
+      if (url !== '/api/chat') throw new Error(`Unexpected fetch: ${url}`);
 
-      return makeCfSseResponse({
-        chunks: [
-          {
-            item: {
-              key: 'https://docs.jmeter.ai/user-manual/build-test-plan/',
-              metadata: { title: 'Thread Group | docs.jmeter.ai' },
-            },
-          },
-        ],
-        tokens: ['A JMeter **Thread Group** ', 'defines virtual users and ramp-up.'],
+      const body = new ReadableStream({
+        start(controller) {
+          const encoder = new TextEncoder();
+          for (const chunk of chunks) controller.enqueue(encoder.encode(chunk));
+          controller.close();
+        },
+      });
+      return new Response(body, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-Grounded': 'true',
+          'X-Sources': encodeURIComponent('Thread Group|/user-manual/build-test-plan/'),
+          'X-Chat-Count': '42',
+        },
       });
     });
 
@@ -128,24 +114,18 @@ describe('Ask AI share button state', () => {
     send.click();
 
     expect(global.fetch).toHaveBeenCalledWith(
-      DEFAULT_CF_AI_SEARCH_ENDPOINT,
+      '/api/chat',
       expect.objectContaining({ method: 'POST' }),
     );
     expect(share.disabled).toBe(true);
     await vi.waitFor(() => expect(share.disabled).toBe(false));
 
-    const chatCall = global.fetch.mock.calls.find(
-      (call) => call[0] === DEFAULT_CF_AI_SEARCH_ENDPOINT,
-    );
+    const chatCall = global.fetch.mock.calls.find((call) => call[0] === '/api/chat');
     const payload = JSON.parse(chatCall[1].body);
-    expect(payload.stream).toBe(true);
-    expect(payload.messages[0].role).toBe('system');
-    await vi.waitFor(() =>
-      expect(global.fetch).toHaveBeenCalledWith('/api/chat-count', { method: 'POST' }),
-    );
+    expect(payload).toHaveProperty('pagePath');
   });
 
-  it('includes the current docs path in the system prompt', async () => {
+  it('sends the current docs path as pagePath', async () => {
     window.history.pushState({}, '', '/user-manual/best-practices/');
     global.fetch = vi.fn(async (url) => {
       if (url === '/api/chat-count') {
@@ -153,7 +133,7 @@ describe('Ask AI share button state', () => {
           headers: { 'Content-Type': 'application/json' },
         });
       }
-      return makeCfSseResponse({ tokens: ['ok'] });
+      return new Response('ok', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     });
 
     await import('../../src/scripts/ask-ai-chat.ts');
@@ -164,33 +144,38 @@ describe('Ask AI share button state', () => {
     input.dispatchEvent(new Event('input'));
     send.click();
 
-    await vi.waitFor(() =>
-      expect(global.fetch).toHaveBeenCalledWith(
-        DEFAULT_CF_AI_SEARCH_ENDPOINT,
-        expect.objectContaining({ method: 'POST' }),
-      ),
-    );
-    const chatCall = global.fetch.mock.calls.find(
-      (call) => call[0] === DEFAULT_CF_AI_SEARCH_ENDPOINT,
-    );
+    await vi.waitFor(() => expect(global.fetch).toHaveBeenCalledWith(
+      '/api/chat',
+      expect.objectContaining({ method: 'POST' }),
+    ));
+    const chatCall = global.fetch.mock.calls.find((call) => call[0] === '/api/chat');
     const payload = JSON.parse(chatCall[1].body);
-    expect(payload.messages[0].content).toContain(
-      'https://docs.jmeter.ai/user-manual/best-practices/',
-    );
+    expect(payload.pagePath).toBe('/user-manual/best-practices');
   });
 
-  it('collects source citations from markdown links when chunks event is absent', async () => {
+  it('collects source citations from markdown links when X-Sources is absent', async () => {
     global.fetch = vi.fn(async (url) => {
       if (url === '/api/chat-count') {
         return new Response(JSON.stringify({ count: 0 }), {
           headers: { 'Content-Type': 'application/json' },
         });
       }
-      if (url !== DEFAULT_CF_AI_SEARCH_ENDPOINT) throw new Error(`Unexpected fetch: ${url}`);
-      return makeCfSseResponse({
-        tokens: [
-          'See the [Thread Group](https://docs.jmeter.ai/user-manual/build-test-plan/) page.',
-        ],
+      if (url !== '/api/chat') throw new Error(`Unexpected fetch: ${url}`);
+      const body = new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            new TextEncoder().encode(
+              'See the [Thread Group](https://docs.jmeter.ai/user-manual/build-test-plan/) page.',
+            ),
+          );
+          controller.close();
+        },
+      });
+      return new Response(body, {
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          'X-Grounded': 'true',
+        },
       });
     });
 

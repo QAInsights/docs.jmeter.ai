@@ -323,7 +323,7 @@ No API key, OAuth token, or signup is required to call the public `docs.jmeter.a
 
 - **Authentication**: Keyless (`auth: "none"`). You can call `/api/mcp`, `/api/mcp-stats`, `/api/sandbox/*`, and `GET /api/chat-count` directly.
 - **Fair-use rate limits**: `/api/mcp` and `/api/sandbox/*` enforce a per-IP limit of **120 requests/minute**. Exceeding the limit returns HTTP `429` with a `Retry-After` header.
-- **Protected write endpoints**: `POST /api/share` requires a Cloudflare Turnstile token or signed session cookie; `POST /api/chat-count` accepts same-origin requests from `https://docs.jmeter.ai` only.
+- **Protected write endpoints**: `POST /api/share` requires a Cloudflare Turnstile token or signed session cookie.
 
 ## Quickstart Guides
 
@@ -377,7 +377,7 @@ curl -sS 'https://docs.jmeter.ai/api/mcp-stats?days=30'
 | `/api/mcp-stats` | `GET` | Aggregated MCP tool usage statistics (`?days=1..90`) |
 | `/api/sandbox/health` | `GET` | Hosted JMeter Correlation Sandbox readiness and flow list |
 | `/api/sandbox/flow1/*` – `flow4/*` | `GET`, `POST` | Stateless correlation targets (CSRF, JWT/OAuth, ViewState, chaos/429) |
-| `/api/chat-count` | `GET`, `POST` | Global Ask AI question counter (`POST` is same-origin only) |
+| `/api/chat-count` | `GET` | Global Ask AI question counter |
 | `/api/share` | `POST` | Save a shareable Ask AI conversation thread (Turnstile-protected) |
 
 For full request/response schemas, download [`/openapi.json`](/openapi.json).

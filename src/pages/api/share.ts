@@ -37,18 +37,13 @@ import { buildApiErrorResponse } from '../../lib/agent-negotiation.mjs';
 export const prerender = false;
 
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY;
-const SESSION_SIGNING_KEY = process.env.SESSION_SIGNING_KEY;
+const GEMINI_API_KEY = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
 
-// Signing key for the jmeter-ai-session cookie. Uses SESSION_SIGNING_KEY if
-// set, otherwise falls back to TURNSTILE_SECRET_KEY so no extra secret is
-// required. Fail closed in production when neither is configured.
+// Same signing key as /api/chat so its session cookie verifies here.
+// Fail closed: in production a missing key means cookies are neither
+// verified nor issued, rather than trusting a public fallback constant.
 function getSigningKey(): string | null {
-  const key =
-    process.env.SESSION_SIGNING_KEY ||
-    SESSION_SIGNING_KEY ||
-    process.env.TURNSTILE_SECRET_KEY ||
-    TURNSTILE_SECRET;
-  if (key) return key;
+  if (GEMINI_API_KEY) return GEMINI_API_KEY;
   return process.env.NODE_ENV === 'production' ? null : 'dev-fallback-key';
 }
 
