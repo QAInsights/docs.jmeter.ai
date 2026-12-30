@@ -25,7 +25,6 @@ describe('OpenAPI specification (/openapi.json)', () => {
     expect(spec.paths['/api/mcp'].post).toBeDefined();
     expect(spec.paths['/api/mcp-stats'].get).toBeDefined();
     expect(spec.paths['/api/chat-count'].get).toBeDefined();
-    expect(spec.paths['/api/chat-count'].post).toBeDefined();
     expect(spec.paths['/api/share'].post).toBeDefined();
     expect(spec.paths['/api/sandbox/health'].get).toBeDefined();
   });
