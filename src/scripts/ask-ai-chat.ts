@@ -537,6 +537,15 @@ async function renderMarkdownInto(el: HTMLElement, markdown: string, withHighlig
   } else {
     el.innerHTML = safeHtml;
   }
+  // Native setHTML() strips target/rel by default; re-apply safe external link
+  // attributes so inline citations open in a new tab instead of replacing chat.
+  el.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((anchor) => {
+    const href = anchor.getAttribute('href');
+    if (href && /^https?:\/\//i.test(href)) {
+      anchor.setAttribute('target', '_blank');
+      anchor.setAttribute('rel', 'noopener noreferrer');
+    }
+  });
   if (withHighlight) {
     try {
       const hljs = await loadHljs();

@@ -174,7 +174,11 @@ const { samples, maxInputLabel } = JMX_LINTER;
       if (!findingsEl || !findingsEmptyEl) return;
       findingsEl.textContent = '';
       const order = { error: 0, warning: 1, info: 2 };
-      findings.toSorted((a, b) => order[a.severity] - order[b.severity]).forEach((finding) => {
+      const bySeverity = (a: Finding, b: Finding) => order[a.severity] - order[b.severity];
+      const sorted = typeof findings.toSorted === 'function'
+        ? findings.toSorted(bySeverity)
+        : [...findings].sort(bySeverity);
+      sorted.forEach((finding) => {
         const item = document.createElement('article');
         item.className = 'tool-finding';
         const heading = document.createElement('div');
