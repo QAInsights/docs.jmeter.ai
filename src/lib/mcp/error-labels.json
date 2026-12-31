@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T02:57:38.426Z",
+  "generatedAt": "2026-12-31T00:27:11.971Z",
   "labelSetVersion": "066f6ee1a0ef",
   "playbooks": [
     {
@@ -16,7 +16,7 @@
       "label": "assertion-failed",
       "url": "https://docs.jmeter.ai/topics/errors/assertion-failed/",
       "rootCause": "Dynamic or localized content: Session IDs, timestamps, tokens, or personalized text baked into the assertion",
-      "firstFix": "Read the Assertion failure message in View Results Tree — it states which assertion failed and what was expected vs received. In CLI runs, set jmeter.save.saveservice.assertion_results_failure_message=true so JTL rows carry the message."
+      "firstFix": "Read the Assertion failure message in View Results Tree; it states which assertion failed and what was expected vs received. In CLI runs, set jmeter.save.saveservice.assertion_results_failure_message=true so JTL rows carry the message."
     },
     {
       "id": "bind-exception-address-in-use",

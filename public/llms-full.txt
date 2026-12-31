@@ -4,7 +4,7 @@
 
 Site: https://docs.jmeter.ai
 Pages: 337
-Generated: 2026-12-05T02:57:38.569Z
+Generated: 2026-12-31T01:01:24.222Z
 ---
 Title: MCP Server
 URL: https://docs.jmeter.ai/mcp/
@@ -18,7 +18,7 @@ Point Claude Code, Qwen Code, Cursor, Pi, or any MCP client at `https://docs.jme
 
 <McpInstallButtons />
 
-**Fair use:** 120 requests/min per IP. Exceeding it returns HTTP 429 with a `Retry-After` header — well-behaved clients back off automatically.
+**Fair use:** 120 requests/min per IP. Exceeding it returns HTTP 429 with a `Retry-After` header, so well-behaved clients back off automatically.
 
 ## Available tools
 
@@ -165,7 +165,7 @@ Get instant root cause analysis, OS/JVM tuning parameters, and step-by-step reme
 
 ### triage_errors
 
-Batch-triage a run's distinct failure signatures (ideally `sampler | response code | response message` rows) into the matching error playbooks with per-playbook sample counts and share. Error text is sent to classifier.dev for zero-shot classification — public keyless calls are not stored, and obvious secrets (Bearer tokens, passwords, JWTs) are redacted before sending.
+Batch-triage a run's distinct failure signatures (ideally `sampler | response code | response message` rows) into the matching error playbooks with per-playbook sample counts and share. Error text is sent to classifier.dev for zero-shot classification; public keyless calls are not stored, and obvious secrets (Bearer tokens, passwords, JWTs) are redacted before sending.
 
 ```json
 {
@@ -266,7 +266,7 @@ By default, `/api/mcp` records lightweight, anonymous operational telemetry via 
 
 You can disable telemetry for your MCP client at any time using either a query parameter or an HTTP header:
 
-1. **URL query parameter** — append `?telemetry=0` (or `?telemetry=off`) to the endpoint URL:
+1. **URL query parameter:** append `?telemetry=0` (or `?telemetry=off`) to the endpoint URL:
    ```json
    {
      "mcpServers": {
@@ -276,7 +276,7 @@ You can disable telemetry for your MCP client at any time using either a query p
      }
    }
    ```
-2. **HTTP header** — send `"X-MCP-Telemetry": "off"` (or standard `"DNT": "1"`) in your MCP client's headers configuration:
+2. **HTTP header:** send `"X-MCP-Telemetry": "off"` (or standard `"DNT": "1"`) in your MCP client's headers configuration:
    ```json
    {
      "mcpServers": {
@@ -398,7 +398,7 @@ All `/api/*` endpoints return structured JSON errors (never HTML error pages) wi
 
 ## Sandbox Environment
 
-Test JMeter correlation extractors, assertions, and retry logic live against our hosted stateless sandbox at `/api/sandbox/*` — or explore all four flows visually in the [Interactive Correlation Sandbox](/tools/correlation-sandbox/).
+Test JMeter correlation extractors, assertions, and retry logic live against our hosted stateless sandbox at `/api/sandbox/*`, or explore all four flows visually in the [Interactive Correlation Sandbox](/tools/correlation-sandbox/).
 
 Verify the sandbox is ready:
 
@@ -5033,11 +5033,11 @@ Samplers are marked failed even though the server answered, with messages such a
 - `Test failed: path expected to exist, but was not found` (JSON Assertion)
 - `Duration Assertion` / `Size Assertion` failures under load
 
-The response code is usually `200` — the sampler fails because the body, duration, or size did not match what the assertion expects.
+The response code is usually `200`; the sampler fails because the body, duration, or size did not match what the assertion expects.
 
 ## Quick diagnosis (TL;DR)
 
-The response you asserted on is not the response you got. Either the application returned different content (dynamic values, an error page with status 200), or the assertion itself is too strict — wrong pattern mode, wrong scope, or an un-correlated variable.
+The response you asserted on is not the response you got. Either the application returned different content (dynamic values, an error page with status 200), or the assertion itself is too strict: wrong pattern mode, wrong scope, or an un-correlated variable.
 
 ## Common causes
 
@@ -5046,7 +5046,7 @@ The response you asserted on is not the response you got. Either the application
 | Dynamic or localized content | Session IDs, timestamps, tokens, or personalized text baked into the assertion |
 | Wrong pattern-matching mode | `Matches` (full regex) or `Equals` used where `Contains` / `Substring` was intended |
 | Wrong assertion scope | Assertion applied to sub-samples (redirects, embedded resources) or to the wrong field (headers vs body) |
-| Failed upstream correlation | `${var}` resolves to a literal or default, so the asserted text never existed — see [extractor default value](/topics/errors/extractor-not-found-default-value/) and [401/403 after recording](/topics/errors/401-403-after-recording/) |
+| Failed upstream correlation | `${var}` resolves to a literal or default, so the asserted text never existed; see [extractor default value](/topics/errors/extractor-not-found-default-value/) and [401/403 after recording](/topics/errors/401-403-after-recording/) |
 | JSON path returns an array | JSON Assertion path matches `[]` or multiple nodes where a scalar was expected |
 | Whitespace / encoding differences | Pretty-printed JSON, CRLF, or HTML entities differ from the recorded expectation |
 | Server returned an error page with 200 | The body contains an error message while the status stays green |
@@ -5054,15 +5054,15 @@ The response you asserted on is not the response you got. Either the application
 
 ## Fix (ordered)
 
-1. Read the **Assertion failure message** in [View Results Tree](/components/view-results-tree/) — it states which assertion failed and what was expected vs received. In CLI runs, set `jmeter.save.saveservice.assertion_results_failure_message=true` so JTL rows carry the message.
+1. Read the **Assertion failure message** in [View Results Tree](/components/view-results-tree/); it states which assertion failed and what was expected vs received. In CLI runs, set `jmeter.save.saveservice.assertion_results_failure_message=true` so JTL rows carry the message.
 2. Reproduce once in **GUI mode with 1 thread** and compare the actual response body against the asserted pattern.
 3. Check the assertion's **scope**: "Main sample only" vs "Sub-samples", and the field being asserted (Body, Response Headers, URL Sampled).
 4. Prefer **Contains** or **Substring** pattern matching over `Equals` or `Matches` on [Response Assertion](/components/response-assertion/); if you must use regex, escape variables with `${__escapeHtml(...)}` or `\Q...\E`.
 5. For [JSON Assertion](/components/json-assertion/), verify the path with a JSON Path evaluator, check **Additionally assert value** with a tolerant match, or tick **Expect null** when absence is the expected outcome.
 6. Add a **Debug Sampler** or Debug PostProcessor to confirm the variable the assertion references actually resolved.
 7. Re-run [correlation](/topics/correlation-dynamic-values/) for any recorded token; a stale CSRF or session token often surfaces first as an assertion failure on the login page.
-8. If the server returns an error page with HTTP 200, assert on a success marker instead of the status code — see [non HTTP response code](/topics/errors/non-http-response-code/) for the inverse case.
-9. For [Duration Assertion](/components/duration-assertion/) and [Size Assertion](/components/size-assertion/) failures, check whether they only trigger under load — that points at server capacity, not script logic ([throughput stuck](/topics/errors/throughput-stuck/)).
+8. If the server returns an error page with HTTP 200, assert on a success marker instead of the status code. See [non HTTP response code](/topics/errors/non-http-response-code/) for the inverse case.
+9. For [Duration Assertion](/components/duration-assertion/) and [Size Assertion](/components/size-assertion/) failures, check whether they only trigger under load; that points at server capacity, not script logic ([throughput stuck](/topics/errors/throughput-stuck/)).
 
 ## Related tools and topics
 
@@ -5078,7 +5078,7 @@ The response you asserted on is not the response you got. Either the application
 
 ### Why does my assertion pass in the browser but fail in JMeter?
 
-JMeter does not run JavaScript or render the page, and it may receive a different body than the browser — often because a token or cookie was not correlated. Compare JMeter's recorded response with the browser's actual response body, not the rendered page.
+JMeter does not run JavaScript or render the page, and it may receive a different body than the browser, often because a token or cookie was not correlated. Compare JMeter's recorded response with the browser's actual response body, not the rendered page.
 
 ### How do I see assertion failure details in CLI (non-GUI) mode?
 
@@ -6203,7 +6203,7 @@ import RelatedContent from '../../../components/RelatedContent.astro';
 
   | Flag | Purpose |
   |------|---------|
-  | `-n` | Non-GUI (CLI) mode — required for real load |
+  | `-n` | Non-GUI (CLI) mode (required for real load) |
   | `-t` | Test plan (`.jmx`) |
   | `-l` | Results file (`.jtl` / CSV) |
   | `-e` `-o` | Generate the HTML dashboard into an empty folder |
@@ -6733,7 +6733,7 @@ URL: https://docs.jmeter.ai/components/http-request/
 
 *Part of the **Samplers** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#http-request).*
 
-**TL;DR:** the HTTP Request sampler is the workhorse of almost every JMeter test plan — it sends one HTTP/HTTPS call and records the response. Everything else (extractors, assertions, timers) usually hangs off this element.
+**TL;DR:** the HTTP Request sampler is the workhorse of almost every JMeter test plan; it sends one HTTP/HTTPS call and records the response. Everything else (extractors, assertions, timers) usually hangs off this element.
 
 ![HTTP Request](/images/screenshots/http-request.png)
 
@@ -7083,9 +7083,9 @@ See  [Bug 56357](https://bz.apache.org/bugzilla/show_bug.cgi?id=56357) for detai
 
 ### Common gotchas
 
-- **Don't hardcode auth tokens.** Extract them once (login response) and reuse via a variable — see [Correlation & Dynamic Values](/topics/correlation-dynamic-values/).
+- **Don't hardcode auth tokens.** Extract them once (login response) and reuse via a variable; see [Correlation & Dynamic Values](/topics/correlation-dynamic-values/).
 - **Retrieve embedded resources** only if you're deliberately modeling real browser load (images/CSS/JS); for pure API load testing it just adds noise and skews response times.
-- **Connect/response timeouts default to 0 (infinite).** A single hung request can silently stall a whole thread — set explicit timeouts under "Advanced" for anything hitting a real network.
+- **Connect/response timeouts default to 0 (infinite).** A single hung request can silently stall a whole thread; set explicit timeouts under "Advanced" for anything hitting a real network.
 - Prefer [HTTP Request Defaults](/components/http-request-defaults/) for shared server/protocol/timeout settings across many samplers instead of repeating them.
 
 ## Related
@@ -7713,7 +7713,7 @@ URL: https://docs.jmeter.ai/components/jsr223-sampler/
 
 *Part of the **Samplers** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#jsr223-sampler).*
 
-**TL;DR:** the JSR223 Sampler runs arbitrary Groovy (or other JSR223) code as the sample itself — useful for protocols JMeter has no built-in sampler for, or for generating a sample result around custom logic (crypto handshakes, SDK calls, batch simulation).
+**TL;DR:** the JSR223 Sampler runs arbitrary Groovy (or other JSR223) code as the sample itself, useful for protocols JMeter has no built-in sampler for, or for generating a sample result around custom logic (crypto handshakes, SDK calls, batch simulation).
 
 ![JSR223 Sampler](/images/screenshots/jsr223-sampler.png)
 
@@ -7811,9 +7811,9 @@ Currently the only way to changes these is via the [SampleResult](https://jmeter
 
 ### Common gotchas
 
-- **Always use Groovy**, never BeanShell — Groovy is compiled and cached, BeanShell is interpreted fresh every iteration and is dramatically slower under load.
+- **Always use Groovy**, never BeanShell; Groovy is compiled and cached, BeanShell is interpreted fresh every iteration and is dramatically slower under load.
 - Set `SampleResult.setSuccessful(false)` explicitly on failure paths; an uncaught exception marks the sample an error, but logic errors that don't throw won't fail the sample unless you say so.
-- Cache expensive setup (compiled patterns, HTTP clients, parsed config) in a `bsh.shared` alternative — for Groovy, prefer a `Pre-Processor`-level one-time init or a static field, not per-iteration work.
+- Cache expensive setup (compiled patterns, HTTP clients, parsed config) in a `bsh.shared` alternative; for Groovy, prefer a `Pre-Processor`-level one-time init or a static field, not per-iteration work.
 - For full recipes (JWT decoding, HMAC signing, dynamic headers), see the [JSR223 Groovy Scripting Guide](/topics/jsr223-groovy-scripting-guide/) and the MCP `get_jsr223_recipe` tool.
 
 ## Related
@@ -8359,7 +8359,7 @@ URL: https://docs.jmeter.ai/components/flow-control-action/
 
 {/* GENERATED by scripts/generate-reference-pages.mjs from user-manual/component-reference.mdx - do not edit by hand. Unique commentary: src/data/reference-overlays/components/flow-control-action.md */}
 
-*Part of the **Samplers** category — formerly called **Test Action**. Also documented in context in the [full Component Reference](/user-manual/component-reference/#flow-control-action).*
+*Part of the **Samplers** category, formerly called **Test Action**. Also documented in context in the [full Component Reference](/user-manual/component-reference/#flow-control-action).*
 
 ![Flow Control Action](/images/screenshots/test_action.png)
 
@@ -8636,7 +8636,7 @@ URL: https://docs.jmeter.ai/components/loop-controller/
 
 *Part of the **Logic Controllers** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#loop-controller).*
 
-**TL;DR:** the Loop Controller repeats its children a fixed number of times (or forever) within a single thread iteration — the basic building block for "do this sequence N times" inside a larger test plan.
+**TL;DR:** the Loop Controller repeats its children a fixed number of times (or forever) within a single thread iteration, the basic building block for "do this sequence N times" inside a larger test plan.
 
 ![Loop Controller](/images/screenshots/logic-controller/loop-controller.png)
 
@@ -8682,8 +8682,8 @@ is configured to store the results in a file named "`loop-test.dat`" in the curr
 
 ### Common gotchas
 
-- **"Forever"** here means "forever within this thread's iteration," not "forever for the whole test" — the enclosing Thread Group's loop count still governs the outer repetition.
-- Nesting a Loop Controller inside another Loop Controller multiplies iterations (`outer × inner`) — a common source of accidentally-huge request counts when someone forgets an existing outer loop.
+- **"Forever"** here means "forever within this thread's iteration," not "forever for the whole test"; the enclosing Thread Group's loop count still governs the outer repetition.
+- Nesting a Loop Controller inside another Loop Controller multiplies iterations (`outer × inner`); a common source of accidentally-huge request counts when someone forgets an existing outer loop.
 - For conditional repetition instead of a fixed count, use [While Controller](/components/while-controller/); for a single conditional branch, use [If Controller](/components/if-controller/).
 - See [Logic Controllers & Flow Control](/topics/logic-controllers-flow-control/) for how loop, branch, and grouping controllers combine in a realistic test plan.
 
@@ -8887,7 +8887,7 @@ URL: https://docs.jmeter.ai/components/throughput-controller/
 
 *Part of the **Logic Controllers** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#throughput-controller).*
 
-**TL;DR:** the Throughput Controller runs its children only a percentage of the time (or an exact total count), letting you model realistic traffic mixes — e.g. 70% browse, 20% search, 10% checkout — inside one Thread Group.
+**TL;DR:** the Throughput Controller runs its children only a percentage of the time (or an exact total count), letting you model realistic traffic mixes; e.g. 70% browse, 20% search, 10% checkout; inside one Thread Group.
 
 ![Throughput Controller](/images/screenshots/throughput_controller.png)
 
@@ -8923,9 +8923,9 @@ The Throughput Controller can yield very complex behavior when combined with oth
 
 ### Common gotchas
 
-- **"Percent Execution"** is evaluated per-thread, per-loop — it's a probability each time the controller is reached, not a hard global ratio across the whole test. Over a long run the actual percentage converges close to the target, but short tests can drift.
-- **"Total Executions"** runs the children an exact number of times total across *all* threads, then goes idle — different semantics from percent mode, useful for "run this exactly N times regardless of load."
-- If overall throughput looks stuck regardless of this controller's settings, the bottleneck is usually elsewhere (threads, pacing, or the target service) — see [Throughput stuck](/topics/errors/throughput-stuck/).
+- **"Percent Execution"** is evaluated per-thread, per-loop; it's a probability each time the controller is reached, not a hard global ratio across the whole test. Over a long run the actual percentage converges close to the target, but short tests can drift.
+- **"Total Executions"** runs the children an exact number of times total across *all* threads, then goes idle; different semantics from percent mode, useful for "run this exactly N times regardless of load."
+- If overall throughput looks stuck regardless of this controller's settings, the bottleneck is usually elsewhere (threads, pacing, or the target service); see [Throughput stuck](/topics/errors/throughput-stuck/).
 - Combine with a [Constant Throughput Timer](/components/constant-throughput-timer/) when you need an absolute requests/minute cap rather than a relative execution ratio.
 
 ## Related
@@ -8975,7 +8975,7 @@ URL: https://docs.jmeter.ai/components/if-controller/
 
 *Part of the **Logic Controllers** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#if-controller).*
 
-**TL;DR:** the If Controller runs its children only when a condition evaluates true — either a JavaScript-style boolean expression or a variable comparison — the standard way to branch test logic (e.g. only retry on a specific error, only run checkout if login succeeded).
+**TL;DR:** the If Controller runs its children only when a condition evaluates true; either a JavaScript-style boolean expression or a variable comparison, the standard way to branch test logic (e.g. only retry on a specific error, only run checkout if login succeeded).
 
 ![If Controller](/images/screenshots/if_controller_expression.png)
 
@@ -9059,8 +9059,8 @@ When using `[__groovy](/functions/groovy/)` take care to not use variable replac
 ### Common gotchas
 
 - **"Interpret Condition as Variable Expression"** switches evaluation mode entirely: unchecked, it evaluates the condition as JavaScript (`"${status}" == "200"`); checked, it treats it as a JMeter variable/function expression that must resolve to the literal string `true`.
-- The condition is a **string comparison** by default — `${count} > 5` as JavaScript works, but subtle quoting mistakes (missing `"` around a variable) are the most common reason a seemingly-correct condition never triggers.
-- Evaluated once per loop iteration when the controller is reached — it won't re-check mid-way through its children.
+- The condition is a **string comparison** by default; `${count} > 5` as JavaScript works, but subtle quoting mistakes (missing `"` around a variable) are the most common reason a seemingly-correct condition never triggers.
+- Evaluated once per loop iteration when the controller is reached; it won't re-check mid-way through its children.
 - For sequencing rather than branching, see [Loop Controller](/components/loop-controller/) and [While Controller](/components/while-controller/) alongside the [Logic Controllers & Flow Control guide](/topics/logic-controllers-flow-control/).
 
 ## Related
@@ -9079,7 +9079,7 @@ URL: https://docs.jmeter.ai/components/while-controller/
 
 *Part of the **Logic Controllers** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#while-controller).*
 
-**TL;DR:** the While Controller repeats its children as long as a condition stays true (or forever, if left blank, until the enclosing loop/thread stops) — the standard element for polling patterns like "keep checking job status until it's done."
+**TL;DR:** the While Controller repeats its children as long as a condition stays true (or forever, if left blank, until the enclosing loop/thread stops), the standard element for polling patterns like "keep checking job status until it's done."
 
 ![While Controller](/images/screenshots/whilecontroller.png)
 
@@ -9125,8 +9125,8 @@ For example:
 
 ### Common gotchas
 
-- **A blank condition means loop forever** (until the thread is told to stop) — a very common way to accidentally hang a test plan; always set an explicit exit condition or a max-iteration guard variable.
-- The condition is re-evaluated **after** each pass through the children, so the loop always runs at least once — model that if your logic assumes a "check first, then maybe run" pattern.
+- **A blank condition means loop forever** (until the thread is told to stop); a very common way to accidentally hang a test plan; always set an explicit exit condition or a max-iteration guard variable.
+- The condition is re-evaluated **after** each pass through the children, so the loop always runs at least once; model that if your logic assumes a "check first, then maybe run" pattern.
 - Same JavaScript-expression syntax as [If Controller](/components/if-controller/) (`"${done}" != "true"`), including the same quoting pitfalls.
 - For polling with a bounded wait, pair with a Constant Timer inside the loop (see [Timers, Think Time & Pacing](/topics/timers-pacing-throughput-modeling/)) so you're not hammering the endpoint every iteration.
 
@@ -9391,7 +9391,7 @@ URL: https://docs.jmeter.ai/components/transaction-controller/
 
 *Part of the **Logic Controllers** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#transaction-controller).*
 
-**TL;DR:** the Transaction Controller groups several samplers into one logical "transaction" and reports their combined elapsed time as a single result — use it to measure a multi-request business flow (login + fetch + checkout) as one number instead of N separate ones.
+**TL;DR:** the Transaction Controller groups several samplers into one logical "transaction" and reports their combined elapsed time as a single result; use it to measure a multi-request business flow (login + fetch + checkout) as one number instead of N separate ones.
 
 ![Transaction Controller](/images/screenshots/transactioncontroller.png)
 
@@ -9451,8 +9451,8 @@ In parent mode, Assertions (etc.) can be added to the Transaction Controller.
 ### Common gotchas
 
 - **"Generate parent sample"** must be checked to get the combined transaction result; unchecked, it's purely a grouping/organizational element in the tree and reports nothing extra.
-- **"Include duration of timers and pre-post processors"** changes what counts toward the transaction time — leave it on if think time between the grouped requests is part of what you're measuring (real user flow time), off if you only care about server-side request time.
-- Nesting Transaction Controllers works, but deeply nested transactions make listener output harder to read — one level per logical business flow is usually enough.
+- **"Include duration of timers and pre-post processors"** changes what counts toward the transaction time; leave it on if think time between the grouped requests is part of what you're measuring (real user flow time), off if you only care about server-side request time.
+- Nesting Transaction Controllers works, but deeply nested transactions make listener output harder to read; one level per logical business flow is usually enough.
 - Pair with [SLA thresholds](/topics/jmeter-assertions-guide/) on the transaction's own elapsed time when the business flow (not the individual request) is what has an SLA.
 
 ## Related
@@ -9849,7 +9849,7 @@ URL: https://docs.jmeter.ai/components/simple-data-writer/
 
 *Part of the **Listeners** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#simple-data-writer).*
 
-**TL;DR:** Simple Data Writer (the underlying engine of most listeners' "Configure" dialog) writes sample results straight to a file in CSV or XML — the lightest-weight way to persist results without a GUI listener's memory overhead during a real load test.
+**TL;DR:** Simple Data Writer (the underlying engine of most listeners' "Configure" dialog) writes sample results straight to a file in CSV or XML; the lightest-weight way to persist results without a GUI listener's memory overhead during a real load test.
 
 ![Simple Data Writer](/images/screenshots/simpledatawriter.png)
 
@@ -9862,9 +9862,9 @@ See the `jmeter.properties` file for details.
 
 ### Common gotchas
 
-- **Never run GUI listeners (View Results Tree, Graph Results) during an actual load test** — they hold every sample in memory and can OOM the JVM or skew results. Use a file-writing listener like this one and analyze afterward.
-- CSV output is far more compact than XML and is what the HTML Dashboard Report generator expects — stick with CSV unless something downstream specifically needs XML.
-- Choose exactly which fields to save (response data, headers, etc.) — saving response bodies for every sample on a high-throughput test can produce enormous `.jtl` files fast.
+- **Never run GUI listeners (View Results Tree, Graph Results) during an actual load test**; they hold every sample in memory and can OOM the JVM or skew results. Use a file-writing listener like this one and analyze afterward.
+- CSV output is far more compact than XML and is what the HTML Dashboard Report generator expects; stick with CSV unless something downstream specifically needs XML.
+- Choose exactly which fields to save (response data, headers, etc.); saving response bodies for every sample on a high-throughput test can produce enormous `.jtl` files fast.
 - For turning the resulting file into a report, see [Generating the Dashboard Report](/user-manual/generating-dashboard/) and [HTML Dashboard Errors](/topics/errors/html-dashboard-generation-errors/) if generation fails.
 
 ## Related
@@ -10464,9 +10464,9 @@ _Grafana dashboard_
 
 ### Common gotchas
 
-- It runs **asynchronously in a queue** — under very high throughput, an undersized queue can drop metrics rather than block the test; increase `async.queue.size` if you see gaps in the dashboard that don't match the actual run.
+- It runs **asynchronously in a queue**; under very high throughput, an undersized queue can drop metrics rather than block the test; increase `async.queue.size` if you see gaps in the dashboard that don't match the actual run.
 - This is the right tool for **live observability**; it doesn't replace the standard `.jtl` results file or the HTML Dashboard Report for post-run analysis and archiving.
-- Configuration (URL, database/bucket, application name tag) is backend-specific — see [Grafana / InfluxDB / Backend Listener](/topics/grafana-influx-backend-listener/) for a working setup.
+- Configuration (URL, database/bucket, application name tag) is backend-specific; see [Grafana / InfluxDB / Backend Listener](/topics/grafana-influx-backend-listener/) for a working setup.
 - Adds CPU/network overhead on the injector itself; on already-saturated load generators, consider a lighter listener or sampling instead.
 
 ## Related
@@ -10581,9 +10581,9 @@ CSV Dataset variables are defined at the start of each test iteration.
 
 ### Common gotchas
 
-- **"Sharing mode"** controls whether threads share one cursor through the file or each get their own — "All threads" (default) is usually right for distributed-unique data like unique usernames.
+- **"Sharing mode"** controls whether threads share one cursor through the file or each get their own; "All threads" (default) is usually right for distributed-unique data like unique usernames.
 - Set **Recycle on EOF** to `False` and **Stop thread on EOF** to `True` if every row must be used at most once (e.g. one-time signup tokens); otherwise JMeter loops back to row 1 silently.
-- File paths are relative to the `.jmx` file by default, which breaks when running distributed — see [CSV Data Set & Sharing Issues](/topics/errors/csv-data-set-file-not-found-sharing/) for the fix.
+- File paths are relative to the `.jmx` file by default, which breaks when running distributed; see [CSV Data Set & Sharing Issues](/topics/errors/csv-data-set-file-not-found-sharing/) for the fix.
 - For structured parameterization strategy (unique vs. shared data, distributed file placement), see the [CSV Data Set & Parameterization guide](/topics/csv-data-set-config-guide/).
 
 ## Related
@@ -10931,9 +10931,9 @@ Note also that the cookie name must be unique - if a second cookie is defined wi
 
 ### Common gotchas
 
-- **Cookie Policy** should almost always stay at the modern default (`standard`) — older RFC2109-style policies exist for legacy compatibility testing only.
+- **Cookie Policy** should almost always stay at the modern default (`standard`); older RFC2109-style policies exist for legacy compatibility testing only.
 - Cookies are stored **per thread** by default; if you need to share a session cookie across threads (rare, and usually a sign your test design should extract the session ID as a variable instead), that requires extra configuration.
-- If a request works from a real browser but fails in JMeter with an auth/session error, a missing or misconfigured Cookie Manager is one of the first things to check — see [Works in Browser, Fails in JMeter](/topics/errors/works-in-browser-fails-in-jmeter/).
+- If a request works from a real browser but fails in JMeter with an auth/session error, a missing or misconfigured Cookie Manager is one of the first things to check; see [Works in Browser, Fails in JMeter](/topics/errors/works-in-browser-fails-in-jmeter/).
 - Recorded test plans from the [HTTP(S) Test Script Recorder](/topics/http-recorder/) include a Cookie Manager automatically.
 
 ## Related
@@ -10954,7 +10954,7 @@ URL: https://docs.jmeter.ai/components/http-request-defaults/
 
 *Part of the **Configuration Elements** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#http-request-defaults).*
 
-**TL;DR:** HTTP Request Defaults sets shared server, port, protocol, path prefix, and timeout values that every [HTTP Request](/components/http-request/) underneath it inherits — the standard way to avoid repeating the same hostname on 50 samplers.
+**TL;DR:** HTTP Request Defaults sets shared server, port, protocol, path prefix, and timeout values that every [HTTP Request](/components/http-request/) underneath it inherits, the standard way to avoid repeating the same hostname on 50 samplers.
 
 ![HTTP Request Defaults](/images/screenshots/http-config/http-request-defaults.png)
 
@@ -11004,9 +11004,9 @@ but if the button is on, a later element cannot set it off.
 
 ### Common gotchas
 
-- Values here are **defaults, not overrides** — if an individual HTTP Request has its own server/port filled in, that sampler's value wins, which can cause "why is this one request hitting the wrong host" confusion after a copy-paste.
+- Values here are **defaults, not overrides**; if an individual HTTP Request has its own server/port filled in, that sampler's value wins, which can cause "why is this one request hitting the wrong host" confusion after a copy-paste.
 - Great place to centralize **Connect/Response timeouts** so every request in a scope gets a sane timeout without configuring each sampler individually.
-- Works well combined with a variable for the hostname (`${host}`) so switching environments (staging vs. production) is a single property change — see the [API Load Testing Guide](/topics/api-load-testing/).
+- Works well combined with a variable for the hostname (`${host}`) so switching environments (staging vs. production) is a single property change; see the [API Load Testing Guide](/topics/api-load-testing/).
 - Scope it at the Thread Group (or higher) level for test-plan-wide defaults, or lower in the tree for per-flow overrides.
 
 ## Related
@@ -11027,7 +11027,7 @@ URL: https://docs.jmeter.ai/components/http-header-manager/
 
 *Part of the **Configuration Elements** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#http-header-manager).*
 
-**TL;DR:** the HTTP Header Manager sets custom HTTP headers (Authorization, Content-Type, custom API keys) on every request in its scope — the standard place to inject a bearer token or API key without repeating it on every sampler.
+**TL;DR:** the HTTP Header Manager sets custom HTTP headers (Authorization, Content-Type, custom API keys) on every request in its scope, the standard place to inject a bearer token or API key without repeating it on every sampler.
 
 ![HTTP Header Manager](/images/screenshots/http-config/http-header-manager.png)
 
@@ -11062,10 +11062,10 @@ _Figure 13 - Header Manager Control Panel_
 
 ### Common gotchas
 
-- Scope it at the right level: a Header Manager on the Thread Group applies to every request underneath; one on a single sampler overrides just that request — duplicate/conflicting headers at different scopes is a common source of confusing behavior.
-- **Content-Type** set here can be silently overridden by JMeter itself for some body types (e.g. multipart) — if a header isn't appearing as expected, check whether the sampler is auto-setting it.
-- For dynamic values (a token that changes per iteration), reference a variable in the header value (`Bearer ${authToken}`) rather than hardcoding it — see [JWT, OAuth & SSO Authentication](/topics/jwt-oauth-sso/).
-- If requests return 401/403 only in JMeter, compare the actual sent headers (View Results Tree → Request tab) against a working browser request — see [HTTP 401/403 after recording](/topics/errors/401-403-after-recording/).
+- Scope it at the right level: a Header Manager on the Thread Group applies to every request underneath; one on a single sampler overrides just that request; duplicate/conflicting headers at different scopes is a common source of confusing behavior.
+- **Content-Type** set here can be silently overridden by JMeter itself for some body types (e.g. multipart); if a header isn't appearing as expected, check whether the sampler is auto-setting it.
+- For dynamic values (a token that changes per iteration), reference a variable in the header value (`Bearer ${authToken}`) rather than hardcoding it; see [JWT, OAuth & SSO Authentication](/topics/jwt-oauth-sso/).
+- If requests return 401/403 only in JMeter, compare the actual sent headers (View Results Tree → Request tab) against a working browser request; see [HTTP 401/403 after recording](/topics/errors/401-403-after-recording/).
 
 ## Related
 
@@ -11593,7 +11593,7 @@ URL: https://docs.jmeter.ai/components/response-assertion/
 
 *Part of the **Assertions** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#response-assertion).*
 
-**TL;DR:** the Response Assertion checks a sample's response (body, code, message, or headers) against a pattern and fails the sample if it doesn't match — the primary way to catch "200 OK but wrong content" failures that raw HTTP status codes miss.
+**TL;DR:** the Response Assertion checks a sample's response (body, code, message, or headers) against a pattern and fails the sample if it doesn't match; the primary way to catch "200 OK but wrong content" failures that raw HTTP status codes miss.
 
 ![Response Assertion](/images/screenshots/assertion/assertion.png)
 
@@ -11673,9 +11673,9 @@ _Figure 17 - Assertion Listener Results (Fail)_
 
 ### Common gotchas
 
-- **Test field** matters: "Text Response" checks the body, but for APIs you usually also want a "Response Code" assertion — a 500 error page can still return `200 OK` from a misbehaving upstream proxy.
+- **Test field** matters: "Text Response" checks the body, but for APIs you usually also want a "Response Code" assertion; a 500 error page can still return `200 OK` from a misbehaving upstream proxy.
 - **"Contains" vs "Matches"**: "Contains" does a substring/regex search anywhere in the field; "Matches" requires the whole field to match the pattern. Picking the wrong one is a common source of false failures.
-- Assertions only run if the sampler executes — if a request times out entirely, you'll see a sampler error, not a failed assertion; check both when triaging failures.
+- Assertions only run if the sampler executes; if a request times out entirely, you'll see a sampler error, not a failed assertion; check both when triaging failures.
 - For SLA-style pass/fail criteria (percentile thresholds, not just content checks), see [Assertions & SLA Validation](/topics/jmeter-assertions-guide/).
 
 ## Related
@@ -12360,8 +12360,8 @@ Note that the throughput value should not be changed too often during a test
 
 ### Common gotchas
 
-- The name is misleading: it's **throughput per minute**, not per second — a target of `600` means 10 requests/sec, not 600/sec.
-- **"Calculate Throughput based on"** matters: "this timer" vs "all active threads in current thread group" vs "all active threads" change whether the rate is per-timer-instance or shared across threads — pick the scope that matches what you're modeling.
+- The name is misleading: it's **throughput per minute**, not per second; a target of `600` means 10 requests/sec, not 600/sec.
+- **"Calculate Throughput based on"** matters: "this timer" vs "all active threads in current thread group" vs "all active threads" change whether the rate is per-timer-instance or shared across threads; pick the scope that matches what you're modeling.
 - This timer can only slow requests *down* to the target; if your server can't keep up, throughput will fall below target regardless of the setting, and you're measuring server capacity, not the timer.
 - For step/ramp load shapes instead of a flat target rate, a **Concurrency Thread Group** with staged ramps is usually a better fit than throttling with this timer alone.
 
@@ -12924,7 +12924,7 @@ URL: https://docs.jmeter.ai/components/jsr223-preprocessor/
 
 *Part of the **Pre Processors** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#jsr223-preprocessor).*
 
-**TL;DR:** the JSR223 PreProcessor runs Groovy code immediately before its parent sampler fires — the standard place to build a signed request, compute a timestamp-based header, or mutate a variable right before it's used.
+**TL;DR:** the JSR223 PreProcessor runs Groovy code immediately before its parent sampler fires, the standard place to build a signed request, compute a timestamp-based header, or mutate a variable right before it's used.
 
 The JSR223 PreProcessor allows JSR223 script code to be applied before taking a sample.
 
@@ -12954,9 +12954,9 @@ For details of all the methods available on each of the above variables, please 
 
 ### Common gotchas
 
-- It runs **before** the sampler's request is built from the JMeter GUI fields, but variable substitution in those fields happens at request-build time — so setting a JMeter variable here (`vars.put(...)`) and referencing it as `${myVar}` in the sampler works correctly.
+- It runs **before** the sampler's request is built from the JMeter GUI fields, but variable substitution in those fields happens at request-build time; so setting a JMeter variable here (`vars.put(...)`) and referencing it as `${myVar}` in the sampler works correctly.
 - Scope matters: a PreProcessor attached directly to a sampler only runs for that sampler; one attached to a Thread Group or Controller runs before every sampler underneath it.
-- Prefer Groovy over BeanShell for the same reason as the [JSR223 Sampler](/components/jsr223-sampler/) — BeanShell's per-iteration interpretation cost adds up fast across thousands of iterations.
+- Prefer Groovy over BeanShell for the same reason as the [JSR223 Sampler](/components/jsr223-sampler/); BeanShell's per-iteration interpretation cost adds up fast across thousands of iterations.
 - Common use: computing an HMAC signature or JWT right before an [HTTP Request](/components/http-request/) that needs it in a header.
 
 ## Related
@@ -13170,10 +13170,10 @@ generate the template string, and store the result into the given variable name.
 
 ### Common gotchas
 
-- Always set a **Default Value**, otherwise a non-match leaves the variable undefined rather than failing the sample — see the [Extractor Default Value playbook](/topics/errors/extractor-not-found-default-value/).
+- Always set a **Default Value**, otherwise a non-match leaves the variable undefined rather than failing the sample; see the [Extractor Default Value playbook](/topics/errors/extractor-not-found-default-value/).
 - **Template `$1$`** refers to capture group 1; `$0$` is the whole match. Forgetting the group number is the single most common cause of "it extracts nothing."
 - The **Match No.** field behaves the same as in the JSON Extractor: `0` = random match, `-1` = capture all matches with `_matchNr` suffix.
-- For structured JSON, prefer the [JSON Extractor](/components/json-extractor/) — regex against JSON is brittle the moment whitespace or key order changes upstream.
+- For structured JSON, prefer the [JSON Extractor](/components/json-extractor/); regex against JSON is brittle the moment whitespace or key order changes upstream.
 
 ## Related
 
@@ -13192,7 +13192,7 @@ URL: https://docs.jmeter.ai/components/css-selector-extractor/
 
 {/* GENERATED by scripts/generate-reference-pages.mjs from user-manual/component-reference.mdx - do not edit by hand. Unique commentary: src/data/reference-overlays/components/css-selector-extractor.md */}
 
-*Part of the **Post-Processors** category — formerly called **CSS/JQuery Extractor**. Also documented in context in the [full Component Reference](/user-manual/component-reference/#css-selector-extractor).*
+*Part of the **Post-Processors** category, formerly called **CSS/JQuery Extractor**. Also documented in context in the [full Component Reference](/user-manual/component-reference/#css-selector-extractor).*
 
 ![CSS Selector Extractor](/images/screenshots/css_extractor_attr.png)
 
@@ -13539,7 +13539,7 @@ URL: https://docs.jmeter.ai/components/jsr223-postprocessor/
 
 *Part of the **Post-Processors** category. Also documented in context in the [full Component Reference](/user-manual/component-reference/#jsr223-postprocessor).*
 
-**TL;DR:** the JSR223 PostProcessor runs Groovy code right after its parent sampler completes — the go-to spot for extraction logic too complex for the JSON or Regular Expression Extractor (nested conditionals, multi-step parsing, custom validation).
+**TL;DR:** the JSR223 PostProcessor runs Groovy code right after its parent sampler completes, the go-to spot for extraction logic too complex for the JSON or Regular Expression Extractor (nested conditionals, multi-step parsing, custom validation).
 
 The JSR223 PostProcessor allows JSR223 script code to be applied after taking a sample.
 
@@ -13571,10 +13571,10 @@ For details of all the methods available on each of the above variables, please 
 
 ### Common gotchas
 
-- `prev` (the `SampleResult`) gives you `prev.getResponseDataAsString()`, headers, response code, and timing — you rarely need to re-parse anything the built-in extractors already exposed.
-- Anything you `vars.put(...)` here is visible to *later* samplers in the same thread, not earlier ones — order in the test tree matters.
+- `prev` (the `SampleResult`) gives you `prev.getResponseDataAsString()`, headers, response code, and timing; you rarely need to re-parse anything the built-in extractors already exposed.
+- Anything you `vars.put(...)` here is visible to *later* samplers in the same thread, not earlier ones; order in the test tree matters.
 - If you're just pulling one JSON field, reach for the [JSON Extractor](/components/json-extractor/) first; scripting adds maintenance cost that's only worth it for genuinely custom logic.
-- Exceptions here don't automatically fail the sample — catch and call `prev.setSuccessful(false)` (or similar) if a parsing failure should count as a test failure.
+- Exceptions here don't automatically fail the sample; catch and call `prev.setSuccessful(false)` (or similar) if a parsing failure should count as a test failure.
 
 ## Related
 
@@ -13648,9 +13648,9 @@ _JSON PostProcessor_
 
 ### Common gotchas
 
-- Set a **Default Value** (e.g. `NOT_FOUND`) for every extraction. Without one, a failed match silently leaves the variable unset instead of failing loudly — see the [Extractor Default Value playbook](/topics/errors/extractor-not-found-default-value/).
+- Set a **Default Value** (e.g. `NOT_FOUND`) for every extraction. Without one, a failed match silently leaves the variable unset instead of failing loudly; see the [Extractor Default Value playbook](/topics/errors/extractor-not-found-default-value/).
 - **Match No.** `0` means "random match"; use `-1` to capture every match into `var_1`, `var_2`, ... and `var_matchNr` for the count.
-- JSONPath here is Jayway JsonPath syntax (`$.data.items[0].id`), not the same dialect as some online JSONPath testers — verify against actual JMeter behavior before assuming a path is wrong.
+- JSONPath here is Jayway JsonPath syntax (`$.data.items[0].id`), not the same dialect as some online JSONPath testers; verify against actual JMeter behavior before assuming a path is wrong.
 - For deeply nested or highly dynamic payloads, a [JSR223 PostProcessor](/components/jsr223-postprocessor/) with a JSON library is sometimes more maintainable than a long JSONPath expression.
 
 ## Related
@@ -13984,10 +13984,10 @@ Behaviour can be modified with some properties by setting in `user.properties`:
 
 ### Common gotchas
 
-- **Number of Threads ≠ concurrent requests.** With think time and non-trivial response times, threads spend most of their time waiting, not requesting — use the [Thread Calculator](/tools/thread-calculator/) to size threads from a target RPS.
-- **Ramp-up period of 0** starts every thread at once — a thundering-herd spike, rarely what you want for realistic load. A ramp-up roughly equal to the thread count (in seconds) is a reasonable starting point.
-- Prefer the **Concurrency Thread Group** (plugin) or **Ultimate Thread Group** over the classic one when you need staged/variable load profiles — the classic group can only ramp up once.
-- For distributed runs, each injector's Thread Group count is *per injector*, not total — see [Distributed Load Testing](/topics/distributed-testing/).
+- **Number of Threads ≠ concurrent requests.** With think time and non-trivial response times, threads spend most of their time waiting, not requesting; use the [Thread Calculator](/tools/thread-calculator/) to size threads from a target RPS.
+- **Ramp-up period of 0** starts every thread at once; a thundering-herd spike, rarely what you want for realistic load. A ramp-up roughly equal to the thread count (in seconds) is a reasonable starting point.
+- Prefer the **Concurrency Thread Group** (plugin) or **Ultimate Thread Group** over the classic one when you need staged/variable load profiles; the classic group can only ramp up once.
+- For distributed runs, each injector's Thread Group count is *per injector*, not total; see [Distributed Load Testing](/topics/distributed-testing/).
 
 ## Related
 
@@ -14084,7 +14084,7 @@ URL: https://docs.jmeter.ai/components/http-s-test-script-recorder/
 
 {/* GENERATED by scripts/generate-reference-pages.mjs from user-manual/component-reference.mdx - do not edit by hand. Unique commentary: src/data/reference-overlays/components/http-s-test-script-recorder.md */}
 
-*Part of the **Miscellaneous Features** category — formerly called **HTTP Proxy Server**. Also documented in context in the [full Component Reference](/user-manual/component-reference/#http-s-test-script-recorder).*
+*Part of the **Miscellaneous Features** category, formerly called **HTTP Proxy Server**. Also documented in context in the [full Component Reference](/user-manual/component-reference/#http-s-test-script-recorder).*
 
 ![HTTP(S) Test Script Recorder](/images/screenshots/proxy_control.png)
 
@@ -14777,7 +14777,7 @@ URL: https://docs.jmeter.ai/functions/counter/
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__counter).*
 
-**TL;DR:** `__counter` returns an incrementing integer, either per-thread (independent counters) or global (shared across all threads) — useful for unique sequential IDs without a CSV file.
+**TL;DR:** `__counter` returns an incrementing integer, either per-thread (independent counters) or global (shared across all threads), useful for unique sequential IDs without a CSV file.
 
 The counter generates a new number each time it is called, starting with 1
 and incrementing by +1 each time.  The counter can be configured to keep each simulated user's values
@@ -14806,7 +14806,7 @@ ${__counter(TRUE)}          → per-thread counter, starts at 1 for each thread
 ${__counter(FALSE,cnt)}     → global counter shared by all threads, saved to "cnt"
 ```
 
-Multiple `__counter` calls within the *same* iteration don't increment further — only one increment per iteration, no matter how many times you reference it. If you need one increment per sample instead, put the counter logic in a Pre-Processor. For genuinely unique (not just sequential) values, see [__UUID](/functions/uuid/).
+Multiple `__counter` calls within the *same* iteration don't increment further; only one increment per iteration, no matter how many times you reference it. If you need one increment per sample instead, put the counter logic in a Pre-Processor. For genuinely unique (not just sequential) values, see [__UUID](/functions/uuid/).
 
 ## Related
 
@@ -14826,7 +14826,7 @@ URL: https://docs.jmeter.ai/functions/threadnum/
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__threadNum).*
 
-**TL;DR:** `__threadNum` returns the current thread's number (1, 2, 3, ...) within its Thread Group — useful for deriving per-thread test data (e.g. `user${__threadNum}`) without a CSV file.
+**TL;DR:** `__threadNum` returns the current thread's number (1, 2, 3, ...) within its Thread Group, useful for deriving per-thread test data (e.g. `user${__threadNum}`) without a CSV file.
 
 The thread number function simply returns the number of the thread currently
 being executed.  These numbers are only locally unique with respect to their ThreadGroup, meaning thread #1 in one threadgroup
@@ -14863,7 +14863,7 @@ Nor does it make sense to use it on the Test Plan.
 ${__threadNum}   → e.g. 3 for the third thread started
 ```
 
-Combine with [__threadGroupName](/functions/threadgroupname/) when a test plan has multiple Thread Groups and per-group-scoped IDs are needed. For genuinely unique values across a distributed run (multiple injectors), prefer [__UUID](/functions/uuid/) — thread numbers restart from 1 on every injector.
+Combine with [__threadGroupName](/functions/threadgroupname/) when a test plan has multiple Thread Groups and per-group-scoped IDs are needed. For genuinely unique values across a distributed run (multiple injectors), prefer [__UUID](/functions/uuid/); thread numbers restart from 1 on every injector.
 
 ## Related
 
@@ -15307,7 +15307,7 @@ URL: https://docs.jmeter.ai/functions/random/
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__Random).*
 
-**TL;DR:** `__Random` returns a random integer between a min and max value — the simplest way to add variety to a request (random product ID, random delay, random page number) without a CSV file.
+**TL;DR:** `__Random` returns a random integer between a min and max value; the simplest way to add variety to a request (random product ID, random delay, random page number) without a CSV file.
 
 The random function returns a random number that lies between the given min and max values.
 
@@ -15399,7 +15399,7 @@ URL: https://docs.jmeter.ai/functions/randomstring/
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__RandomString).*
 
-**TL;DR:** `__RandomString` generates a random string of a given length, optionally from a specific character set — handy for unique-ish usernames, search terms, or filler payload data.
+**TL;DR:** `__RandomString` generates a random string of a given length, optionally from a specific character set; handy for unique-ish usernames, search terms, or filler payload data.
 
 The RandomString function returns a random String of length using characters in chars to use.
 
@@ -15438,7 +15438,7 @@ ${__RandomString(10,abcdefg)}            → 10 chars from "abcdefg" only
 ${__RandomString(6,a12zeczclk,myVar)}    → stored in variable "myVar" too
 ```
 
-Not cryptographically random — don't use this to generate anything security-sensitive (tokens, secrets). For unique IDs instead of random noise, see [__UUID](/functions/uuid/).
+Not cryptographically random; don't use this to generate anything security-sensitive (tokens, secrets). For unique IDs instead of random noise, see [__UUID](/functions/uuid/).
 
 ## Related
 
@@ -15514,7 +15514,7 @@ URL: https://docs.jmeter.ai/functions/uuid/
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__UUID).*
 
-**TL;DR:** `__UUID` returns a random RFC 4122 UUID (v4) — the standard choice for a genuinely unique identifier per request (idempotency keys, correlation IDs, unique record creation) where a sequential counter would collide across parallel test runs.
+**TL;DR:** `__UUID` returns a random RFC 4122 UUID (v4), the standard choice for a genuinely unique identifier per request (idempotency keys, correlation IDs, unique record creation) where a sequential counter would collide across parallel test runs.
 
 The UUID function returns a pseudo random type 4 Universally Unique IDentifier (UUID).
 
@@ -15552,7 +15552,7 @@ URL: https://docs.jmeter.ai/functions/csvread/
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__CSVRead).*
 
-**TL;DR:** `__CSVRead` reads a value from a CSV file by column and row, function-style — an older alternative to the [CSV Data Set Config](/components/csv-data-set-config/) element, still useful for one-off lookups (e.g. a config value from a small reference file) rather than full per-thread parameterization.
+**TL;DR:** `__CSVRead` reads a value from a CSV file by column and row, function-style; an older alternative to the [CSV Data Set Config](/components/csv-data-set-config/) element, still useful for one-off lookups (e.g. a config value from a small reference file) rather than full per-thread parameterization.
 
 The CSVRead function returns a string from a CSV file (c.f. [StringFromFile](#__StringFromFile))
 
@@ -15624,7 +15624,7 @@ ${__CSVRead(data.csv,1)}   → column 1 of the current row
 ${__CSVRead(*ALIAS,1)}     → reuse a file already opened under an alias
 ```
 
-For the common case — feeding each thread a different row automatically — [CSV Data Set Config](/components/csv-data-set-config/) is simpler and is the element most test plans should reach for first. See the [CSV Data Set & Parameterization guide](/topics/csv-data-set-config-guide/).
+For the common case; feeding each thread a different row automatically; [CSV Data Set Config](/components/csv-data-set-config/) is simpler and is the element most test plans should reach for first. See the [CSV Data Set & Parameterization guide](/topics/csv-data-set-config-guide/).
 
 ## Related
 
@@ -15645,7 +15645,7 @@ URL: https://docs.jmeter.ai/functions/property/
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__property).*
 
-**TL;DR:** `__property` reads a JMeter property (JVM-level config, not a per-thread variable) — the standard way to make a test plan configurable from outside without editing the `.jmx` (environment name, base URL, feature flags).
+**TL;DR:** `__property` reads a JMeter property (JVM-level config, not a per-thread variable), the standard way to make a test plan configurable from outside without editing the `.jmx` (environment name, base URL, feature flags).
 
 The property function returns the value of a JMeter property.
     If the property value cannot be found, and no default has been supplied, it returns the property name.
@@ -15696,7 +15696,7 @@ URL: https://docs.jmeter.ai/functions/p/
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__P).*
 
-**TL;DR:** `__P` is the short form of [__property](/functions/property/) built specifically for command-line overrides (`jmeter -Jgroup1.threads=7`) — no variable-saving option, and its implicit default is `1` (chosen to be a safe fallback for thread counts, loops, and ramp-up).
+**TL;DR:** `__P` is the short form of [__property](/functions/property/) built specifically for command-line overrides (`jmeter -Jgroup1.threads=7`); no variable-saving option, and its implicit default is `1` (chosen to be a safe fallback for thread counts, loops, and ramp-up).
 
 This is a simplified property function which is
     intended for use with properties defined on the command line.
@@ -15746,7 +15746,7 @@ ${__P(group1.loops)}                → 1 (undefined property, implicit default)
 ${__P(hostname,www.dummy.org)}      → www.dummy.org (undefined, explicit default)
 ```
 
-This is the standard pattern behind CI/CD load tests that tune concurrency per environment without editing the `.jmx` file — see the [CLI Command Builder](/tools/cli-builder/) to construct the `-J` flags.
+This is the standard pattern behind CI/CD load tests that tune concurrency per environment without editing the `.jmx` file; see the [CLI Command Builder](/tools/cli-builder/) to construct the `-J` flags.
 
 ## Related
 
@@ -15910,7 +15910,7 @@ URL: https://docs.jmeter.ai/functions/groovy/
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__groovy).*
 
-**TL;DR:** `__groovy` evaluates an inline Groovy expression and returns its result — useful for a one-line computation directly in a field, without a full [JSR223 Sampler/PreProcessor](/components/jsr223-sampler/) element.
+**TL;DR:** `__groovy` evaluates an inline Groovy expression and returns its result, useful for a one-line computation directly in a field, without a full [JSR223 Sampler/PreProcessor](/components/jsr223-sampler/) element.
 
 The `__groovy` function evaluates [Apache Groovy](http://groovy-lang.org/) scripts passed to it, and returns the result.
 
@@ -15978,7 +15978,7 @@ ${__groovy(1+1)}                              → 2
 ${__groovy(vars.get("count") as Integer + 1)} → increment a JMeter variable
 ```
 
-For anything beyond a short expression — multi-line logic, imports, error handling — a [JSR223 PreProcessor](/components/jsr223-preprocessor/) or [PostProcessor](/components/jsr223-postprocessor/) is more maintainable and easier to debug than a one-liner buried inside a field. See the [JSR223 Groovy Scripting Guide](/topics/jsr223-groovy-scripting-guide/).
+For anything beyond a short expression; multi-line logic, imports, error handling; a [JSR223 PreProcessor](/components/jsr223-preprocessor/) or [PostProcessor](/components/jsr223-postprocessor/) is more maintainable and easier to debug than a one-liner buried inside a field. See the [JSR223 Groovy Scripting Guide](/topics/jsr223-groovy-scripting-guide/).
 
 ## Related
 
@@ -16143,7 +16143,7 @@ URL: https://docs.jmeter.ai/functions/time/
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__time).*
 
-**TL;DR:** `__time` returns the current date/time, formatted however you specify (or epoch milliseconds by default) — the standard way to stamp requests with a live timestamp for signing, cache-busting, or unique identifiers.
+**TL;DR:** `__time` returns the current date/time, formatted however you specify (or epoch milliseconds by default), the standard way to stamp requests with a live timestamp for signing, cache-busting, or unique identifiers.
 
 The time function returns the current time in various formats.
 
@@ -16370,7 +16370,7 @@ URL: https://docs.jmeter.ai/functions/v/
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__V).*
 
-**TL;DR:** `__V` (Variable evaluation) resolves a *dynamically built* variable name — e.g. `${__V(row_${__counter(FALSE,)})}` reads `row_1`, `row_2`, ... — solving the "variable name that's itself made of variables" problem that plain `${...}` substitution can't handle in one step.
+**TL;DR:** `__V` (Variable evaluation) resolves a *dynamically built* variable name; e.g. `${__V(row_${__counter(FALSE,)})}` reads `row_1`, `row_2`, ...; solving the "variable name that's itself made of variables" problem that plain `${...}` substitution can't handle in one step.
 
 The V (variable) function returns the result of evaluating a variable name expression.
     This can be used to evaluate nested variable references (which are not currently supported).
@@ -16396,7 +16396,7 @@ The V (variable) function returns the result of evaluating a variable name expre
 ${__V(row_${__counter(FALSE,)})}   → resolves to the value of row_1, row_2, ... as the counter increments
 ```
 
-This pattern shows up whenever you've extracted multiple values with `Match No. = -1` (producing `var_1`, `var_2`, ...) and need to loop through them by a computed index — see [__eval](/functions/eval/) for the related "evaluate this string as an expression" function.
+This pattern shows up whenever you've extracted multiple values with `Match No. = -1` (producing `var_1`, `var_2`, ...) and need to loop through them by a computed index; see [__eval](/functions/eval/) for the related "evaluate this string as an expression" function.
 
 ## Related
 
@@ -18049,7 +18049,7 @@ import RelatedContent from '../../../components/RelatedContent.astro';
 
 # JMeter Mutual TLS (mTLS) & Client Certificates
 
-**Mutual TLS (mTLS)**—also known as two-way SSL authentication—requires both the client and the server to verify each other’s cryptographic certificates during the TLS handshake. It is widely used in banking APIs, zero-trust enterprise microservices, B2B integrations, and healthcare systems.
+**Mutual TLS (mTLS)**, also known as two-way SSL authentication, requires both the client and the server to verify each other’s cryptographic certificates during the TLS handshake. It is widely used in banking APIs, zero-trust enterprise microservices, B2B integrations, and healthcare systems.
 
 This guide explains how to configure client certificates in Apache JMeter using PKCS#12 / JKS keystores, assign unique certificates per virtual user using **KeyStore Configuration**, and troubleshoot SSL handshake errors.
 
@@ -19220,7 +19220,7 @@ Apache JMeter provides JSR223 test elements (Samplers, PreProcessors, PostProces
 This guide provides a comprehensive reference to implicit script objects, compilation caching rules, and production-tested Groovy recipes for real-world load testing.
 
 :::tip[Always Use Groovy with Compilation Caching]
-Always select **groovy** as the language in JSR223 elements and keep **"Cache compiled script if available"** enabled. Never use BeanShell or JavaScript for load paths—Groovy with caching is up to 50x faster and prevents JVM Metaspace exhaustion.
+Always select **groovy** as the language in JSR223 elements and keep **"Cache compiled script if available"** enabled. Never use BeanShell or JavaScript for load paths; Groovy with caching is up to 50x faster and prevents JVM Metaspace exhaustion.
 :::
 
 ## Implicit Objects Reference
@@ -19633,7 +19633,7 @@ import RelatedContent from '../../../components/RelatedContent.astro';
 
 # JMeter Logic Controllers and Flow Control Guide
 
-**Logic Controllers** determine the order and conditions under which samplers in a test plan execute. They allow you to build realistic, branching, looping, and aggregated user flows—such as conditional checkouts, polling asynchronous tasks, looping through array responses, and calculating composite business transaction metrics.
+**Logic Controllers** determine the order and conditions under which samplers in a test plan execute. They allow you to build realistic, branching, looping, and aggregated user flows, such as conditional checkouts, polling asynchronous tasks, looping through array responses, and calculating composite business transaction metrics.
 
 This guide provides a practical reference to the most critical logic controllers, condition syntax, and common orchestration patterns.
 
@@ -19854,7 +19854,7 @@ Calculates delays to pace threads toward a global or per-thread target.
   - `all active threads in current thread group`: Scoped to the enclosing group.
 
 :::caution[CTT Can Only DELAY Threads, Not Accelerate Them]
-If your application takes 2 seconds to respond and you only have 5 threads, the maximum throughput mathematically possible is `5 / 2s = 2.5 RPS`. A throughput timer cannot speed up slow threads—you must size your thread count to provide sufficient headroom.
+If your application takes 2 seconds to respond and you only have 5 threads, the maximum throughput mathematically possible is `5 / 2s = 2.5 RPS`. A throughput timer cannot speed up slow threads; you must size your thread count to provide sufficient headroom.
 :::
 
 ---
@@ -19923,7 +19923,7 @@ Use the interactive Thread Calculator tool to calculate thread requirements befo
 Placing timers at the root of a thread group unintentionally delaying every HTTP sampler; failing to allocate enough threads to achieve the target throughput specified in Constant Throughput Timer.
 </Fragment>
 <Fragment slot="troubleshooting">
-If throughput falls below the target configured in your timer, check thread CPU utilization and average response time—the system may be bottlenecked and unable to service more iterations.
+If throughput falls below the target configured in your timer, check thread CPU utilization and average response time, as the system may be bottlenecked and unable to service more iterations.
 </Fragment>
 </RelatedContent>
 
@@ -20087,7 +20087,7 @@ The **JDBC Connection Configuration** config element defines the connection pool
 ### Core Settings:
 - **Variable Name Bound to Pool**: e.g., `db_pool_main` *(Must match the Variable Name in your JDBC Request samplers)*.
 - **Max Number of Connections**: Maximum concurrent database connections (e.g., `50`).
-- **Pool Timeout**: `10000` (ms) — how long a thread waits if all pool connections are occupied before throwing an error.
+- **Pool Timeout**: `10000` (ms), how long a thread waits if all pool connections are occupied before throwing an error.
 - **Idle Timeout**: `60000` (ms).
 - **Validation Query**: Simple query to check connection health before borrowing:
   - PostgreSQL / MySQL: `SELECT 1`
@@ -49066,23 +49066,9 @@ _Figure 1 - template folder_
         <ul>
             <li>JMeter Server Proxy port is set to 8888, you may want to change this</li>
         </ul>
-    <h2>Browser Configuration</h2>
-    <p>Configure your browser so that it uses the JMeter proxy, set:
-        <ul>
-            <li>the host of the machine that runs JMeter</li>
-            <li>the port you setup in JMeter Server Proxy</li>
-        </ul>
-    </p>
-    <h2>Useful links</h2>
-        <ul>
-            <li><a href="https://jmeter.apache.org/usermanual/jmeter_proxy_step_by_step.pdf">https://jmeter.apache.org/usermanual/jmeter_proxy_step_by_step.pdf</a></li>
-            <li><a href="https://jmeter.apache.org/usermanual/component_reference.html#HTTP_Proxy_Server">https://jmeter.apache.org/usermanual/component_reference.html#HTTP_Proxy_Server</a></li>
-        </ul>
     ]]></description>
 </template>
 ```
-
-_Figure 2 - recording template declaration_
 
                         A template declaration is made as follow :
 

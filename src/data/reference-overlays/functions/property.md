@@ -1,4 +1,4 @@
-**TL;DR:** `__property` reads a JMeter property (JVM-level config, not a per-thread variable) — the standard way to make a test plan configurable from outside without editing the `.jmx` (environment name, base URL, feature flags).
+**TL;DR:** `__property` reads a JMeter property (JVM-level config, not a per-thread variable), the standard way to make a test plan configurable from outside without editing the `.jmx` (environment name, base URL, feature flags).
 
 <!-- FOOTER -->
 

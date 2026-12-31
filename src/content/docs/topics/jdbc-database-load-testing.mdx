@@ -45,7 +45,7 @@ The **JDBC Connection Configuration** config element defines the connection pool
 ### Core Settings:
 - **Variable Name Bound to Pool**: e.g., `db_pool_main` *(Must match the Variable Name in your JDBC Request samplers)*.
 - **Max Number of Connections**: Maximum concurrent database connections (e.g., `50`).
-- **Pool Timeout**: `10000` (ms) — how long a thread waits if all pool connections are occupied before throwing an error.
+- **Pool Timeout**: `10000` (ms), how long a thread waits if all pool connections are occupied before throwing an error.
 - **Idle Timeout**: `60000` (ms).
 - **Validation Query**: Simple query to check connection health before borrowing:
   - PostgreSQL / MySQL: `SELECT 1`

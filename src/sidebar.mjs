@@ -76,7 +76,7 @@ export const sidebar = [
         attrs: {
           class: 'docs-mcp-link',
           'data-description': 'Connect your AI agent',
-          'aria-label': 'Docs MCP — Connect your AI agent',
+          'aria-label': 'Docs MCP: Connect your AI agent',
         },
       },
       { label: 'Developer Portal', link: '/developers' },

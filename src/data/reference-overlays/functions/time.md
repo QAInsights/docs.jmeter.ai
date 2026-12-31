@@ -1,4 +1,4 @@
-**TL;DR:** `__time` returns the current date/time, formatted however you specify (or epoch milliseconds by default) — the standard way to stamp requests with a live timestamp for signing, cache-busting, or unique identifiers.
+**TL;DR:** `__time` returns the current date/time, formatted however you specify (or epoch milliseconds by default), the standard way to stamp requests with a live timestamp for signing, cache-busting, or unique identifiers.
 
 <!-- FOOTER -->
 
