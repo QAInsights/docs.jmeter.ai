@@ -98,7 +98,12 @@ const jsonLd = isDocPage ? {
   },
   speakable: {
     '@type': 'SpeakableSpecification',
-    cssSelector: ['h1', '.sl-markdown-content > p:first-of-type'],
+    cssSelector: [
+      'h1',
+      /^\/tools(?:\/|$)/.test(Astro.url.pathname)
+        ? '.tool-desc-text'
+        : '.sl-markdown-content > p:first-of-type',
+    ],
   },
   ...(seoDifficulty && proficiencyMap[seoDifficulty] ? { proficiencyLevel: proficiencyMap[seoDifficulty] } : {}),
   about: referenceAbout || {

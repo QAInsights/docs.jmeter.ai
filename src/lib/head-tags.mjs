@@ -168,7 +168,6 @@ export function buildWebSiteJsonLd({ url = 'https://docs.jmeter.ai' } = {}) {
       sameAs: [
         'https://github.com/QAInsights/docs.jmeter.ai',
         'https://qainsights.com',
-        'https://jmeter.ai',
       ],
     },
     inLanguage: 'en',
