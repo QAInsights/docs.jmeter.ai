@@ -64,17 +64,29 @@ const referenceAbout = isComponentPage
       }
     : null;
 
+// Compute per-page dynamic Open Graph Image URL
+const rawSlug = Astro.url.pathname.replace(/^\/|\/$/g, '');
+const ogSlug = rawSlug ? rawSlug : 'home';
+const customOgImage = entryData?.ogImage;
+const ogImageUrl = customOgImage ? customOgImage : `https://docs.jmeter.ai/og/${ogSlug}.png`;
+
 const jsonLd = isDocPage ? {
   '@context': 'https://schema.org',
   '@type': 'TechArticle',
   headline: displayTitle || 'docs.jmeter.ai',
   description: seoDescription,
   url: canonicalUrl,
-  ...(resolvedDate ? { dateModified: resolvedDate, datePublished: resolvedDate } : {}),
+  image: ogImageUrl,
+  inLanguage: 'en',
+  ...(resolvedDate ? { dateModified: resolvedDate } : {}),
   publisher: {
     '@type': 'Organization',
     name: 'docs.jmeter.ai',
     url: 'https://docs.jmeter.ai',
+    logo: {
+      '@type': 'ImageObject',
+      url: 'https://docs.jmeter.ai/favicon.svg',
+    },
   },
   author: {
     '@type': 'Organization',
@@ -83,6 +95,10 @@ const jsonLd = isDocPage ? {
   mainEntityOfPage: {
     '@type': 'WebPage',
     '@id': canonicalUrl,
+  },
+  speakable: {
+    '@type': 'SpeakableSpecification',
+    cssSelector: ['h1', '.sl-markdown-content > p:first-of-type'],
   },
   ...(seoDifficulty && proficiencyMap[seoDifficulty] ? { proficiencyLevel: proficiencyMap[seoDifficulty] } : {}),
   about: referenceAbout || {
@@ -224,15 +240,16 @@ gtag('config', 'G-MVZN6CMXYQ');`,
     });
   }
 
-  // Markdown alternate link on docs routes — lets LLM agents discover
-  // the pregenerated index.md twin of this page.
-  if (route?.entry && !isHome && !hasTag('link', 'type', 'text/markdown')) {
+  // Markdown alternate link on docs routes (including homepage `/index.md`)
+  // so LLM agents discover the pregenerated Markdown twin of every page.
+  if ((route?.entry || isHome) && !hasTag('link', 'type', 'text/markdown')) {
+    const mdHref = `${canonicalUrl.replace(/\/?$/, '/')}index.md`;
     route.head.push({
       tag: 'link',
       attrs: {
         rel: 'alternate',
         type: 'text/markdown',
-        href: `${canonicalUrl}index.md`,
+        href: mdHref,
         title: 'Markdown',
       },
     });
@@ -270,13 +287,7 @@ gtag('config', 'G-MVZN6CMXYQ');`,
     route.head.push({ tag: 'link', attrs: { rel: 'manifest', href: '/manifest.json' } });
   }
 
-  // Compute per-page dynamic Open Graph Image URL
-  const rawSlug = Astro.url.pathname.replace(/^\/|\/$/g, '');
-  const ogSlug = rawSlug ? rawSlug : 'home';
-  const customOgImage = entryData?.ogImage;
-  const ogImageUrl = customOgImage ? customOgImage : `https://docs.jmeter.ai/og/${ogSlug}.png`;
-
-  // Inject Open Graph Image tags
+  // Inject Open Graph Image tags (ogImageUrl computed above for JSON-LD + OG)
   if (!hasTag('meta', 'property', 'og:image')) {
     route.head.push({ tag: 'meta', attrs: { property: 'og:image', content: ogImageUrl } });
     route.head.push({ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } });

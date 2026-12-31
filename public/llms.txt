@@ -16,11 +16,58 @@ Every documentation page (including the homepage `/`) is available as Markdown: 
 
 ## Tools
 
-- [Tools Hub](https://docs.jmeter.ai/tools/): Interactive free JMeter utilities (calculators and helpers)
+- [Tools Hub](https://docs.jmeter.ai/tools/): Interactive free JMeter utilities (calculators, converters, linters, and practice sandbox)
+- [Correlation & Practice Sandbox](https://docs.jmeter.ai/tools/correlation-sandbox/): Interactive JMeter correlation lab with live edge endpoints for tokens, cookies, and dynamic values
+- [cURL & HAR to JMX Converter](https://docs.jmeter.ai/tools/curl-to-jmx/): Convert cURL commands or browser HAR captures into parameterized JMeter JMX test plans
+- [OpenAPI to JMX Converter](https://docs.jmeter.ai/tools/openapi-to-jmx/): Generate JMeter HTTP test plans from OpenAPI 3 / Swagger specifications
+- [JMX Linter & Health Analyzer](https://docs.jmeter.ai/tools/jmx-linter/): Analyze JMX test plans for load-testing anti-patterns, listeners, and configuration risks
+- [JSR223 Groovy Builder](https://docs.jmeter.ai/tools/groovy-builder/): Build and lint JSR223 Groovy scripts with ready-to-import JMX elements and cookbook recipes
 - [Thread Group Calculator](https://docs.jmeter.ai/tools/thread-calculator/): Estimate concurrent threads, ramp-up, and injector heap from target RPS and response time
 - [Heap / JVM Estimator](https://docs.jmeter.ai/tools/heap-estimator/): Suggest starting -Xmx for injectors from threads and engines
+- [CLI Command Builder](https://docs.jmeter.ai/tools/cli-builder/): Build non-GUI JMeter CLI commands with flags, properties, heap, and HTML dashboard options
+- [Distributed Testing Planner](https://docs.jmeter.ai/tools/distributed-planner/): Plan controller/worker ports, RMI firewall rules, and SSL keystore setup for distributed JMeter
+- [Linux OS & Kernel Tuning](https://docs.jmeter.ai/tools/os-tuning/): Generate sysctl, ulimit, systemd, and container tuning configs for high-scale load injectors
+- [Coordinated Omission Calculator](https://docs.jmeter.ai/tools/coordinated-omission/): Quantify coordinated omission latency skew and dropped requests when throughput degrades
 - [Properties Cheat Sheet](https://docs.jmeter.ai/tools/properties-cheatsheet/): Filterable high-impact jmeter.properties / user.properties
 - [Regex Extractor Builder](https://docs.jmeter.ai/tools/regex-tester/): Paste a response body (max 1 MB, browser-only) to detect dynamic values and copy Regular Expression Extractor fields
+
+## Practical Guides & Topics
+
+- [Error Playbooks](https://docs.jmeter.ai/topics/errors/): 34 JMeter error troubleshooting playbooks covering connection resets, 401/403, OutOfMemoryError, SSL handshakes, assertions, and CLI failures
+- [JMeter for Beginners (2026 Path)](https://docs.jmeter.ai/topics/jmeter-for-beginners/): Learn JMeter from scratch: install, build your first API test plan, run non-GUI CLI load, and generate an HTML dashboard
+- [JMeter for API Load Testing](https://docs.jmeter.ai/topics/api-load-testing/): HTTP Request setup, headers and auth, CSV parameterization, correlation, assertions, CLI runs, and dashboards
+- [JMeter CI/CD Load Testing](https://docs.jmeter.ai/topics/ci-cd-load-testing/): Non-GUI flags, property overrides, HTML reports, performance gates, GitHub Actions, Jenkins, and containerized runs
+- [JMeter Correlation and Dynamic Values](https://docs.jmeter.ai/topics/correlation-dynamic-values/): Extract CSRF tokens, session IDs, and JSON fields with Regex and JSON extractors, chain requests, and debug replays
+- [JMeter JWT, OAuth, and SSO Load Testing](https://docs.jmeter.ai/topics/jwt-oauth-sso/): Token endpoints, Bearer headers, refresh flows, Cookie Manager, CSV users, and fixing 401 failures
+- [JMeter Mutual TLS (mTLS) & Client Certificates](https://docs.jmeter.ai/topics/client-certificates-mtls-keystore/): PKCS12/JKS keystores, KeyStore Config, multi-cert alias mapping, and SSL debugging
+- [JMeter CSV Data Set Config & Parameterization](https://docs.jmeter.ai/topics/csv-data-set-config-guide/): CSV Data Set Config sharing modes, EOF rules, and distributed CSV testing
+- [JMeter Functions and Variables Guide](https://docs.jmeter.ai/topics/functions-and-variables/): Syntax rules, thread-local vars vs properties, CSV Data Set, __P for CLI, and parameterization patterns
+- [JMeter JSR223 Groovy Scripting Guide & Cookbook](https://docs.jmeter.ai/topics/jsr223-groovy-scripting-guide/): Implicit objects (vars, props, prev, ctx), JSON slurping, HMAC hashing, caching, and load-tested recipes
+- [JMeter Assertions and SLA Validation Guide](https://docs.jmeter.ai/topics/jmeter-assertions-guide/): Response, JSON Path, Duration, Size, XPath2, and JSR223 assertions with performance and SLA best practices
+- [JMeter Logic Controllers and Flow Control Guide](https://docs.jmeter.ai/topics/logic-controllers-flow-control/): If, While, Loop, ForEach, Switch, and Transaction Controllers with Groovy condition syntax
+- [JMeter Thread Groups & Workload Modeling](https://docs.jmeter.ai/topics/thread-groups-workload-modeling/): Standard, Concurrency, Stepping, and Ultimate Thread Groups for spike, stress, soak, and step-up tests
+- [JMeter Timers, Think Time, and Pacing Guide](https://docs.jmeter.ai/topics/timers-pacing-throughput-modeling/): Constant, Gaussian, Precise Throughput Timer, execution order, and realistic TPS models
+- [JMeter HTTP(S) Test Script Recorder Guide](https://docs.jmeter.ai/topics/http-recorder/): Proxy port 8888, SSL root CA, include/exclude filters, and post-record cleanup
+- [JMeter Distributed Testing Guide](https://docs.jmeter.ai/topics/distributed-testing/): Controller and workers, RMI SSL, ports, -R CLI, data files on each engine, and result aggregation
+- [JMeter Docker and Kubernetes](https://docs.jmeter.ai/topics/docker-kubernetes/): Non-GUI CLI, heap limits, volume mounts for reports, Jobs, and distributed worker patterns
+- [JMeter JVM, Memory & Operating System Tuning](https://docs.jmeter.ai/topics/jmeter-performance-tuning-guide/): JVM heap sizing, G1GC tuning, headless CLI optimization, and Linux kernel TCP/socket tuning
+- [JMeter APDEX, SLOs, and Percentiles](https://docs.jmeter.ai/topics/apdex-slo-percentiles/): Map performance SLOs to JMeter dashboards: APDEX thresholds, p90/p95/p99 percentiles, and CI gates
+- [Customizing JMeter HTML Dashboard Reports](https://docs.jmeter.ai/topics/html-dashboard-report-customization/): Configure APDEX thresholds per transaction, filter samplers, adjust percentiles, and custom branding
+- [JMeter Grafana InfluxDB Backend Listener](https://docs.jmeter.ai/topics/grafana-influx-backend-listener/): Stream live JMeter metrics to InfluxDB and Grafana with Backend Listener and Graphite
+- [JMeter JDBC Database Load Testing Guide](https://docs.jmeter.ai/topics/jdbc-database-load-testing/): Connection pool tuning, prepared statements, callable queries, variable mapping, and latency assertions
+- [JMeter WebSocket Load Testing](https://docs.jmeter.ai/topics/websocket-load-testing/): WebSocket plugins, open/message/close flows, auth tickets, CLI runs, and injector sizing
+- [JMeter gRPC, Kafka, and MQTT](https://docs.jmeter.ai/topics/grpc-kafka-mqtt/): Test gRPC, Kafka, and MQTT with JMeter via plugins and plan patterns
+- [JMeter Plugins Essentials](https://docs.jmeter.ai/topics/plugins-essentials/): Plugins Manager install, custom thread groups, Parallel Controller, version pinning, and worker sync
+- [JMeter Programmatic and DSL Test Plans](https://docs.jmeter.ai/topics/programmatic-dsl-plans/): Build JMeter plans as code with the 5.6 Java and Kotlin DSL and ListedHashTree
+- [JMeter Troubleshooting Guide](https://docs.jmeter.ai/topics/troubleshooting/): Fix connection reset, 401 after recording, low throughput, OutOfMemoryError, SSL errors, and GUI vs CLI issues
+- [JMeter Interview Questions and Answers](https://docs.jmeter.ai/topics/interview-questions/): Grounded JMeter interview Q&A covering thread groups, correlation, CLI mode, distributed testing, and APDEX
+- [JMeter vs Alternatives](https://docs.jmeter.ai/topics/jmeter-vs-alternatives/): Compare Apache JMeter with k6, Locust, Gatling, LoadRunner, and NeoLoad
+- [JMeter vs k6](https://docs.jmeter.ai/topics/jmeter-vs-k6/): Compare JMeter and k6 architecture, scripting, protocols, distributed load, and licensing
+- [JMeter vs Locust](https://docs.jmeter.ai/topics/jmeter-vs-locust/): Compare JMeter and Locust for Python teams, protocols, distributed load, and reporting
+- [JMeter vs Gatling](https://docs.jmeter.ai/topics/jmeter-vs-gatling/): Compare JMeter and Gatling architecture, Java/Kotlin/Scala DSL, async VUs, and protocols
+- [JMeter vs LoadRunner and NeoLoad](https://docs.jmeter.ai/topics/jmeter-vs-enterprise/): Compare JMeter with LoadRunner and NeoLoad on licensing, protocols, migration, and TCO
+- [GUI vs Code-First Load Testing](https://docs.jmeter.ai/topics/gui-vs-code-first/): Compare GUI-based recording with code-first load testing approaches
+- [JMeter Release Notes](https://docs.jmeter.ai/releases/): Version-by-version Apache JMeter release notes and upgrade highlights
 
 ## Components and Functions
 
