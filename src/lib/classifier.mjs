@@ -193,19 +193,12 @@ export async function classify(inputs, labels, opts = {}) {
   let chunkOffset = 0;
   try {
     for (const chunk of chunks) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      let response;
-      try {
-        response = await fetchImpl(`${base}/v1/classify`, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ inputs: chunk, labels, ...(instructions ? { instructions } : {}), tier }),
-          signal: controller.signal,
-        });
-      } finally {
-        clearTimeout(timer);
-      }
+      const response = await fetchImpl(`${base}/v1/classify`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ inputs: chunk, labels, ...(instructions ? { instructions } : {}), tier }),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
 
       if (response.status === 429) {
         pausedUntil = now() + parseRetryAfterMs(response.headers?.get?.('retry-after'), now());

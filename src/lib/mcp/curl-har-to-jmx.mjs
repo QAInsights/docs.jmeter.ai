@@ -778,7 +778,7 @@ export function parseHarJson(harInput, options = {}) {
     try {
       parsed = JSON.parse(harInput);
     } catch (error) {
-      throw new Error(`Invalid HAR JSON: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(`Invalid HAR JSON: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
     }
   } else if (typeof harInput === 'object' && harInput !== null) {
     parsed = harInput;

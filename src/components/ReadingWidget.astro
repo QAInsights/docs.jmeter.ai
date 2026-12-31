@@ -203,7 +203,7 @@
       const ul = document.querySelector('[data-rw-list="recent"]');
       const empty = document.querySelector('[data-rw-empty="recent"]');
       if (!ul) return;
-      ul.innerHTML = '';
+      ul.replaceChildren();
       if (list.length === 0) {
         empty.hidden = false;
       } else {
@@ -223,7 +223,7 @@
       const ul = document.querySelector('[data-rw-list="bookmarks"]');
       const empty = document.querySelector('[data-rw-empty="bookmarks"]');
       if (!ul) return;
-      ul.innerHTML = '';
+      ul.replaceChildren();
       if (list.length === 0) {
         empty.hidden = false;
       } else {

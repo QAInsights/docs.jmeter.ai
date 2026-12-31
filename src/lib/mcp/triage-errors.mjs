@@ -181,7 +181,7 @@ export async function triageErrors(
         minConfidence: degraded
           ? null
           : Math.min(...b.confidences),
-        examples: [...b.members].sort((a, c) => c.count - a.count).slice(0, 3).map((m) => m.text),
+        examples: b.members.toSorted((a, c) => c.count - a.count).slice(0, 3).map((m) => m.text),
         rootCause: entry.rootCause,
         firstFix: entry.firstFix,
       };
@@ -207,7 +207,7 @@ export function renderTriageText(result) {
   lines.push(
     `Triaged ${total.signatures} signature(s), ${total.samples} sample(s)` +
       (classifier.degraded
-        ? ' — classifier unavailable, keyword matching only.'
+        ? ' (classifier unavailable; keyword matching only).'
         : ` (classifier: ${classifier.model || 'unknown'}, tier ${classifier.tier}, ${classifier.cached} cached, ${classifier.sent} sent).`),
   );
   if (playbooks.length > 0) {

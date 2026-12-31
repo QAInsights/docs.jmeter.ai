@@ -106,16 +106,10 @@ async function liveFetch(
   path: string,
   init: RequestInit = {},
 ): Promise<{ res: Response; ms: number; text: string }> {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   const t0 = performance.now();
-  try {
-    const res = await fetch(`${baseUrl}${path}`, { ...init, signal: ctrl.signal });
-    const text = await res.text();
-    return { res, ms: Math.round(performance.now() - t0), text };
-  } finally {
-    clearTimeout(timer);
-  }
+  const res = await fetch(`${baseUrl}${path}`, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const text = await res.text();
+  return { res, ms: Math.round(performance.now() - t0), text };
 }
 
 function pick(body: string, re: RegExp, fallback: string): string {

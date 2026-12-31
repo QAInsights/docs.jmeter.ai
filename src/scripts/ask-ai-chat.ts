@@ -84,7 +84,7 @@ const LOW_VALUE_PATTERNS = new Set([
 ]);
 
 const LOW_VALUE_RESPONSES: Record<string, string> = {
-  greeting: "Hi! I'm the JMeter Docs AI assistant. Ask me anything about Apache JMeter — test plans, listeners, timers, assertions, distributed testing, reports, and more.",
+  greeting: "Hi! I'm the JMeter Docs AI assistant. Ask me anything about Apache JMeter: test plans, listeners, timers, assertions, distributed testing, reports, and more.",
   farewell: 'Goodbye! Come back anytime you have JMeter questions.',
   thanks: "You're welcome! Feel free to ask another JMeter question anytime.",
   ack: 'Got it! Let me know if you have a JMeter question.',
@@ -341,7 +341,7 @@ function clearState() {
 // --- Rendering ------------------------------------------------------------
 function renderAll() {
   if (!messagesEl || !empty) return;
-  messagesEl.innerHTML = '';
+  messagesEl.replaceChildren();
   if (state.messages.length === 0) {
     empty.style.display = '';
   } else {
@@ -531,7 +531,12 @@ async function renderMarkdownInto(el: HTMLElement, markdown: string, withHighlig
   } catch {
     html = escapeHtml(markdown);
   }
-  el.innerHTML = sanitizeHtml(html);
+  const safeHtml = sanitizeHtml(html);
+  if ('setHTML' in Element.prototype && typeof (el as HTMLElement & { setHTML?: (s: string) => void }).setHTML === 'function') {
+    (el as HTMLElement & { setHTML: (s: string) => void }).setHTML(safeHtml);
+  } else {
+    el.innerHTML = safeHtml;
+  }
   if (withHighlight) {
     try {
       const hljs = await loadHljs();
@@ -796,7 +801,7 @@ function showTyping(bubble: HTMLElement) {
 }
 
 function hideTyping(bubble: HTMLElement) {
-  if (bubble.querySelector('.ask-ai-typing')) bubble.innerHTML = '';
+  if (bubble.querySelector('.ask-ai-typing')) bubble.replaceChildren();
 }
 
 // --- UI wiring ------------------------------------------------------------
@@ -821,6 +826,7 @@ function wireUI() {
   });
   input!.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
       if (isStreaming) return;
       send(input!.value);
@@ -993,6 +999,9 @@ function setInput(value: string) {
 }
 
 function autoResize(el: HTMLTextAreaElement) {
+  if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('field-sizing', 'content')) {
+    return;
+  }
   el.style.height = 'auto';
   el.style.height = Math.min(el.scrollHeight, TEXTAREA_MAX_HEIGHT) + 'px';
 }
