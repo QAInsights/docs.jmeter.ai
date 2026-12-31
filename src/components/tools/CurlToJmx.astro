@@ -380,7 +380,7 @@ const { defaults, limits, samples } = CURL_TO_JMX;
       const isValid = currentResult.isValid === true;
       if (jmxBadgeEl) {
         if (currentResult.blockingErrors.length > 0) {
-          jmxBadgeEl.textContent = 'Incomplete — Export Disabled';
+          jmxBadgeEl.textContent = 'Incomplete: Export Disabled';
           jmxBadgeEl.style.color = '#f87171';
         } else {
           jmxBadgeEl.textContent = isValid ? 'JMeter 5.6.3 Valid' : 'No Valid Requests';

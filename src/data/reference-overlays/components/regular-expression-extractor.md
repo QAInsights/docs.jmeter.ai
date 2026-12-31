@@ -4,7 +4,7 @@
 
 ### Common gotchas
 
-- Always set a **Default Value**, otherwise a non-match leaves the variable undefined rather than failing the sample — see the [Extractor Default Value playbook](/topics/errors/extractor-not-found-default-value/).
+- Always set a **Default Value**, otherwise a non-match leaves the variable undefined rather than failing the sample; see the [Extractor Default Value playbook](/topics/errors/extractor-not-found-default-value/).
 - **Template `$1$`** refers to capture group 1; `$0$` is the whole match. Forgetting the group number is the single most common cause of "it extracts nothing."
 - The **Match No.** field behaves the same as in the JSON Extractor: `0` = random match, `-1` = capture all matches with `_matchNr` suffix.
-- For structured JSON, prefer the [JSON Extractor](/components/json-extractor/) — regex against JSON is brittle the moment whitespace or key order changes upstream.
+- For structured JSON, prefer the [JSON Extractor](/components/json-extractor/); regex against JSON is brittle the moment whitespace or key order changes upstream.

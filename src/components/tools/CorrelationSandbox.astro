@@ -369,7 +369,7 @@ Payload: csrf_token=<span class="cs-hl-var">&#36;&#123;csrf_token&#125;</span></
       if (!liveResult || !liveStatus || !liveBody) return;
       if (liveBusy) return;
       if (Date.now() - lastRunAt < 2000) {
-        flashToast('Verification cooldown — wait a moment');
+        flashToast('Verification cooldown; wait a moment');
         return;
       }
       liveBusy = true;
@@ -388,7 +388,7 @@ Payload: csrf_token=<span class="cs-hl-var">&#36;&#123;csrf_token&#125;</span></
         const ok = res.ok;
         liveStatus.textContent =
           res.status === 429
-            ? '429 · RATE LIMITED — honour Retry-After'
+            ? '429 · RATE LIMITED: honour Retry-After'
             : `${res.status} ${ok ? '· CORRELATION VERIFIED' : '· CORRELATION FAILED'}`;
         liveStatus.className = `cs-console-status ${ok ? 'cs-status--ok-text' : 'cs-status--err-text'}`;
         if (livePlaybook) livePlaybook.href = flow.playbookUrl;
@@ -402,7 +402,7 @@ Payload: csrf_token=<span class="cs-hl-var">&#36;&#123;csrf_token&#125;</span></
         const hint =
           activeTarget === 'local'
             ? 'Is the local server running? Download it below, then: node jmeter-sandbox.mjs'
-            : 'The edge endpoint could not be reached — check connectivity or switch to Localhost.';
+            : 'The edge endpoint could not be reached. Check connectivity or switch to Localhost.';
         liveBody.textContent = `Could not reach ${target.baseUrl}\n${hint}\n\n${(e as Error)?.message || e}`;
       } finally {
         liveBusy = false;

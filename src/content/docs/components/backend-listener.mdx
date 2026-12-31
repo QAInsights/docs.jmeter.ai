@@ -101,9 +101,9 @@ _Grafana dashboard_
 
 ### Common gotchas
 
-- It runs **asynchronously in a queue** — under very high throughput, an undersized queue can drop metrics rather than block the test; increase `async.queue.size` if you see gaps in the dashboard that don't match the actual run.
+- It runs **asynchronously in a queue**; under very high throughput, an undersized queue can drop metrics rather than block the test; increase `async.queue.size` if you see gaps in the dashboard that don't match the actual run.
 - This is the right tool for **live observability**; it doesn't replace the standard `.jtl` results file or the HTML Dashboard Report for post-run analysis and archiving.
-- Configuration (URL, database/bucket, application name tag) is backend-specific — see [Grafana / InfluxDB / Backend Listener](/topics/grafana-influx-backend-listener/) for a working setup.
+- Configuration (URL, database/bucket, application name tag) is backend-specific; see [Grafana / InfluxDB / Backend Listener](/topics/grafana-influx-backend-listener/) for a working setup.
 - Adds CPU/network overhead on the injector itself; on already-saturated load generators, consider a lighter listener or sampling instead.
 
 ## Related

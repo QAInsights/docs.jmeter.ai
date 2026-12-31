@@ -1,4 +1,4 @@
-**TL;DR:** `__Random` returns a random integer between a min and max value — the simplest way to add variety to a request (random product ID, random delay, random page number) without a CSV file.
+**TL;DR:** `__Random` returns a random integer between a min and max value; the simplest way to add variety to a request (random product ID, random delay, random page number) without a CSV file.
 
 <!-- FOOTER -->
 

@@ -1,4 +1,4 @@
-**TL;DR:** `__UUID` returns a random RFC 4122 UUID (v4) — the standard choice for a genuinely unique identifier per request (idempotency keys, correlation IDs, unique record creation) where a sequential counter would collide across parallel test runs.
+**TL;DR:** `__UUID` returns a random RFC 4122 UUID (v4), the standard choice for a genuinely unique identifier per request (idempotency keys, correlation IDs, unique record creation) where a sequential counter would collide across parallel test runs.
 
 <!-- FOOTER -->
 

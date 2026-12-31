@@ -4,7 +4,7 @@
     "title": "docs.jmeter.ai API",
     "version": "1.0.0",
     "summary": "Public APIs for Apache JMeter documentation, MCP tools, and the hosted JMeter correlation practice sandbox.",
-    "description": "Free, keyless public APIs powering docs.jmeter.ai — including the Streamable HTTP MCP server (16 JMeter docs, converter, linter, and sizing tools), aggregated MCP analytics, Ask AI utilities, and a stateless HTTP correlation practice sandbox.",
+    "description": "Free, keyless public APIs powering docs.jmeter.ai, including the Streamable HTTP MCP server (16 JMeter docs, converter, linter, and sizing tools), aggregated MCP analytics, Ask AI utilities, and a stateless HTTP correlation practice sandbox.",
     "contact": {
       "name": "QAInsights / docs.jmeter.ai",
       "url": "https://docs.jmeter.ai/developers/"
@@ -146,7 +146,7 @@
       "delete": {
         "operationId": "deleteMcpSession",
         "tags": ["MCP"],
-        "summary": "Session termination (not applicable — stateless server)",
+        "summary": "Session termination (not applicable; stateless server)",
         "description": "Always returns HTTP 405 JSON because the MCP server is stateless and has no server-side sessions.",
         "responses": {
           "405": {

@@ -82,7 +82,7 @@ Calculates delays to pace threads toward a global or per-thread target.
   - `all active threads in current thread group`: Scoped to the enclosing group.
 
 :::caution[CTT Can Only DELAY Threads, Not Accelerate Them]
-If your application takes 2 seconds to respond and you only have 5 threads, the maximum throughput mathematically possible is `5 / 2s = 2.5 RPS`. A throughput timer cannot speed up slow threads—you must size your thread count to provide sufficient headroom.
+If your application takes 2 seconds to respond and you only have 5 threads, the maximum throughput mathematically possible is `5 / 2s = 2.5 RPS`. A throughput timer cannot speed up slow threads; you must size your thread count to provide sufficient headroom.
 :::
 
 ---
@@ -151,6 +151,6 @@ Use the interactive Thread Calculator tool to calculate thread requirements befo
 Placing timers at the root of a thread group unintentionally delaying every HTTP sampler; failing to allocate enough threads to achieve the target throughput specified in Constant Throughput Timer.
 </Fragment>
 <Fragment slot="troubleshooting">
-If throughput falls below the target configured in your timer, check thread CPU utilization and average response time—the system may be bottlenecked and unable to service more iterations.
+If throughput falls below the target configured in your timer, check thread CPU utilization and average response time, as the system may be bottlenecked and unable to service more iterations.
 </Fragment>
 </RelatedContent>

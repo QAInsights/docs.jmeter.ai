@@ -22,7 +22,7 @@ Point Claude Code, Qwen Code, Cursor, Pi, or any MCP client at `https://docs.jme
 
 <McpInstallButtons />
 
-**Fair use:** 120 requests/min per IP. Exceeding it returns HTTP 429 with a `Retry-After` header — well-behaved clients back off automatically.
+**Fair use:** 120 requests/min per IP. Exceeding it returns HTTP 429 with a `Retry-After` header, so well-behaved clients back off automatically.
 
 ## Available tools
 
@@ -169,7 +169,7 @@ Get instant root cause analysis, OS/JVM tuning parameters, and step-by-step reme
 
 ### triage_errors
 
-Batch-triage a run's distinct failure signatures (ideally `sampler | response code | response message` rows) into the matching error playbooks with per-playbook sample counts and share. Error text is sent to classifier.dev for zero-shot classification — public keyless calls are not stored, and obvious secrets (Bearer tokens, passwords, JWTs) are redacted before sending.
+Batch-triage a run's distinct failure signatures (ideally `sampler | response code | response message` rows) into the matching error playbooks with per-playbook sample counts and share. Error text is sent to classifier.dev for zero-shot classification; public keyless calls are not stored, and obvious secrets (Bearer tokens, passwords, JWTs) are redacted before sending.
 
 ```json
 {
@@ -270,7 +270,7 @@ By default, `/api/mcp` records lightweight, anonymous operational telemetry via 
 
 You can disable telemetry for your MCP client at any time using either a query parameter or an HTTP header:
 
-1. **URL query parameter** — append `?telemetry=0` (or `?telemetry=off`) to the endpoint URL:
+1. **URL query parameter:** append `?telemetry=0` (or `?telemetry=off`) to the endpoint URL:
    ```json
    {
      "mcpServers": {
@@ -280,7 +280,7 @@ You can disable telemetry for your MCP client at any time using either a query p
      }
    }
    ```
-2. **HTTP header** — send `"X-MCP-Telemetry": "off"` (or standard `"DNT": "1"`) in your MCP client's headers configuration:
+2. **HTTP header:** send `"X-MCP-Telemetry": "off"` (or standard `"DNT": "1"`) in your MCP client's headers configuration:
    ```json
    {
      "mcpServers": {

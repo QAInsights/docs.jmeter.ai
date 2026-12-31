@@ -17,7 +17,7 @@ canonicalTopic: functions-and-variables
 
 *Also documented in context in the [full Functions and Variables reference](/user-manual/functions/#__RandomString).*
 
-**TL;DR:** `__RandomString` generates a random string of a given length, optionally from a specific character set — handy for unique-ish usernames, search terms, or filler payload data.
+**TL;DR:** `__RandomString` generates a random string of a given length, optionally from a specific character set; handy for unique-ish usernames, search terms, or filler payload data.
 
 The RandomString function returns a random String of length using characters in chars to use.
 
@@ -56,7 +56,7 @@ ${__RandomString(10,abcdefg)}            → 10 chars from "abcdefg" only
 ${__RandomString(6,a12zeczclk,myVar)}    → stored in variable "myVar" too
 ```
 
-Not cryptographically random — don't use this to generate anything security-sensitive (tokens, secrets). For unique IDs instead of random noise, see [__UUID](/functions/uuid/).
+Not cryptographically random; don't use this to generate anything security-sensitive (tokens, secrets). For unique IDs instead of random noise, see [__UUID](/functions/uuid/).
 
 ## Related
 
