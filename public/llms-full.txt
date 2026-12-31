@@ -4,7 +4,7 @@
 
 Site: https://docs.jmeter.ai
 Pages: 337
-Generated: 2026-12-31T00:27:12.500Z
+Generated: 2026-12-31T01:01:24.222Z
 ---
 Title: MCP Server
 URL: https://docs.jmeter.ai/mcp/
@@ -49054,9 +49054,21 @@ _Figure 1 - template folder_
 
                         This file respect a DTD 
 
-                        Below is the already existing Recording template declaration inside the templates.xml :
-                        ![Figure 2 - recording template declaration](/images/screenshots/templates/templates_xml.png)
-_Figure 2 - recording template declaration_
+                        Below is the already existing Recording template declaration inside the `templates.xml`:
+
+```xml
+<template isTestPlan="true">
+    <name>Recording</name>
+    <fileName>/bin/templates/recording.jmx</fileName>
+    <description><![CDATA[
+    <h1>Template showing how to record</h1>
+    <h2>JMeter Configuration</h2>
+        <ul>
+            <li>JMeter Server Proxy port is set to 8888, you may want to change this</li>
+        </ul>
+    ]]></description>
+</template>
+```
 
                         A template declaration is made as follow :
 
