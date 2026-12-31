@@ -235,7 +235,7 @@ const { defaults, limits, concurrencyPresets, ramOptions, trafficTypes, targetDi
       if (verifyOut) verifyOut.textContent = currentPlan.verification;
 
       if (notesEl) {
-        notesEl.innerHTML = '';
+        notesEl.replaceChildren();
         currentPlan.notes.forEach((n) => {
           const li = document.createElement('li');
           li.textContent = n;

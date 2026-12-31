@@ -186,10 +186,13 @@
   background: rgba(255, 255, 255, 0.08);
   max-width: 100%;
   flex-wrap: wrap;
+  scrollbar-width: none;
 }
 
-.agent-tabs::-webkit-scrollbar {
-  display: none;
+@supports not (scrollbar-width: none) {
+  .agent-tabs::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .agent-tab {

@@ -813,6 +813,8 @@
 .ask-ai-textarea {
   flex: 1;
   resize: none;
+  field-sizing: content;
+  height: auto;
   /* Responsive height: taller default, scales with viewport via clamp().
      min-block-size keeps an empty field comfortable on phones, while
      max-block-size caps growth so long messages scroll instead of pushing

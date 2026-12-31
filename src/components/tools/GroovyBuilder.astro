@@ -47,7 +47,7 @@ const defaultRecipe = recipes.find((recipe) => recipe.id === GROOVY_BUILDER.defa
   <label class="tool-field tool-field-wide">
     <span class="tool-label">Groovy Code</span>
     <textarea name="code" rows="16" spellcheck="false" maxlength={GROOVY_BUILDER.limits.codeMaxChars + 1} aria-describedby="groovy-code-hint">{defaultRecipe?.code || ''}</textarea>
-    <span class="tool-hint tool-hint--static" id="groovy-code-hint">Groovy is not executed in the browser — this tool lints for JMeter-specific pitfalls and generates the JMX element for you to run in JMeter.</span>
+    <span class="tool-hint tool-hint--static" id="groovy-code-hint">Groovy is not executed in the browser; this tool lints for JMeter-specific pitfalls and generates the JMX element for you to run in JMeter.</span>
   </label>
 
   <div class="tool-results tool-results--4" aria-live="polite">
@@ -171,7 +171,11 @@ const defaultRecipe = recipes.find((recipe) => recipe.id === GROOVY_BUILDER.defa
       if (!findingsEl || !findingsEmptyEl) return;
       findingsEl.textContent = '';
       const order = { error: 0, warning: 1, info: 2 };
-      [...findings].sort((a, b) => order[a.severity] - order[b.severity]).forEach((finding) => {
+      const bySeverity = (a: Finding, b: Finding) => order[a.severity] - order[b.severity];
+      const sorted = typeof findings.toSorted === 'function'
+        ? findings.toSorted(bySeverity)
+        : [...findings].sort(bySeverity);
+      sorted.forEach((finding) => {
         const item = document.createElement('article');
         item.className = 'tool-finding';
         const heading = document.createElement('div');

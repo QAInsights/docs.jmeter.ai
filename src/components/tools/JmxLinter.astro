@@ -174,7 +174,11 @@ const { samples, maxInputLabel } = JMX_LINTER;
       if (!findingsEl || !findingsEmptyEl) return;
       findingsEl.textContent = '';
       const order = { error: 0, warning: 1, info: 2 };
-      [...findings].sort((a, b) => order[a.severity] - order[b.severity]).forEach((finding) => {
+      const bySeverity = (a: Finding, b: Finding) => order[a.severity] - order[b.severity];
+      const sorted = typeof findings.toSorted === 'function'
+        ? findings.toSorted(bySeverity)
+        : [...findings].sort(bySeverity);
+      sorted.forEach((finding) => {
         const item = document.createElement('article');
         item.className = 'tool-finding';
         const heading = document.createElement('div');
@@ -333,9 +337,9 @@ const { samples, maxInputLabel } = JMX_LINTER;
     function buildReport() {
       if (!currentLint || !currentAnalysis) return '';
       const title = currentAnalysis.testPlanName || 'JMX Test Plan';
-      const lines = [`# ${title} — Health Score ${currentLint.score}/100`, '', currentLint.summary, '', '## Findings'];
+      const lines = [`# ${title}: Health Score ${currentLint.score}/100`, '', currentLint.summary, '', '## Findings'];
       if (currentLint.findings.length === 0) lines.push('', '- No anti-patterns detected.');
-      else currentLint.findings.forEach((finding) => lines.push('', `- **${finding.severity.toUpperCase()}: ${finding.title}** — ${finding.message}`, `  - Fix: ${finding.recommendation}`));
+      else currentLint.findings.forEach((finding) => lines.push('', `- **${finding.severity.toUpperCase()}: ${finding.title}**: ${finding.message}`, `  - Fix: ${finding.recommendation}`));
       lines.push('', '## Inventory', '', '| Element | Count |', '|---|---:|');
       const values: Record<string, number> = { threadGroups: currentAnalysis.threadGroups.length, ...currentAnalysis.counts, processors: currentAnalysis.counts.preProcessors + currentAnalysis.counts.postProcessors };
       inventoryLabels.forEach(([key, label]) => lines.push(`| ${label} | ${values[key] ?? 0} |`));

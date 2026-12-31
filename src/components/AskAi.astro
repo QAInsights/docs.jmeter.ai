@@ -55,7 +55,7 @@ const ArrowIcon = '<svg class="ask-ai-suggestion__arrow" xmlns="http://www.w3.or
       </svg>
     </span>
     <span class="ask-ai-header__titles">
-      <span class="ask-ai-header__title">Ask AI</span>
+      <h2 class="ask-ai-header__title">Ask AI</h2>
       <span class="ask-ai-header__subtitle">JMeter docs · powered by Gemini</span>
       <span id="ask-ai-count" class="ask-ai-count" aria-live="polite" hidden></span>
     </span>
@@ -65,7 +65,7 @@ const ArrowIcon = '<svg class="ask-ai-suggestion__arrow" xmlns="http://www.w3.or
         href={ASK_AI_HEADER_URL}
         target="_blank"
         rel="noopener noreferrer"
-        title="Install Feather Wand for JMeter — 25 free AI messages/month, no API key"
+        title="Install Feather Wand for JMeter: 25 free AI messages/month, no API key"
         data-fw-cta="ask_ai_header"
         data-fw-variant="ask_ai_drawer"
       >
@@ -104,7 +104,7 @@ const ArrowIcon = '<svg class="ask-ai-suggestion__arrow" xmlns="http://www.w3.or
   <div id="ask-ai-body" class="ask-ai-body" tabindex="-1">
     <div id="ask-ai-empty" class="ask-ai-empty">
       <div class="ask-ai-empty__hero">
-        <span class="ask-ai-empty__heading">Ask anything about JMeter</span>
+        <h3 class="ask-ai-empty__heading">Ask anything about JMeter</h3>
         <span class="ask-ai-empty__lede">
           I answer from the full JMeter Docs. Get help building test plans,
           troubleshooting runs, or learning best practices.
@@ -138,7 +138,7 @@ const ArrowIcon = '<svg class="ask-ai-suggestion__arrow" xmlns="http://www.w3.or
   </div>
 
   <footer class="ask-ai-composer">
-    <div id="ask-ai-error" class="ask-ai-error" hidden></div>
+    <div id="ask-ai-error" class="ask-ai-error" role="alert" aria-live="assertive" hidden></div>
     <div class="ask-ai-composer__row">
       <textarea
         id="ask-ai-input"

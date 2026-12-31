@@ -141,8 +141,6 @@ export async function queryMcpStats(opts = {}) {
   const sql = buildToolBreakdownSql({ dataset: opts.dataset, days: windowDays });
   const endpoint = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/analytics_engine/sql`;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetchImpl(endpoint, {
       method: 'POST',
@@ -151,7 +149,7 @@ export async function queryMcpStats(opts = {}) {
         'Content-Type': 'text/plain;charset=UTF-8',
       },
       body: sql,
-      signal: controller.signal,
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) return { ...empty, configured: true };
 
@@ -179,7 +177,5 @@ export async function queryMcpStats(opts = {}) {
     };
   } catch {
     return { ...empty, configured: true };
-  } finally {
-    clearTimeout(timer);
   }
 }

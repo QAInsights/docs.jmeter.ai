@@ -84,11 +84,18 @@ export default function remarkImageOptimize() {
     });
 
     await Promise.all(
-      imageNodes.map(async (node) => {
+      imageNodes.map(async (node, index) => {
         const data = node.data || (node.data = {});
         const hProps = data.hProperties || (data.hProperties = {});
 
-        hProps.loading = 'lazy';
+        // Do not lazy-load the first image on a page (potential LCP candidate).
+        if (index === 0) {
+          hProps.loading = 'eager';
+          hProps.fetchpriority = 'high';
+        } else {
+          hProps.loading = 'lazy';
+          hProps.decoding = 'async';
+        }
 
         if (node.url && node.url.startsWith('/')) {
           const localPath = path.join(PUBLIC_DIR, node.url);
