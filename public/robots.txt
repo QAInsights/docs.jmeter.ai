@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 
 # Algolia-Crawler-Verif: A1AC26C4F37BAA25
 

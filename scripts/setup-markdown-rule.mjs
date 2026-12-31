@@ -34,6 +34,8 @@ export const DOCS_PREFIXES = [
   '/legal/',
   '/mcp/',
   '/developers/',
+  '/components/',
+  '/functions/',
 ];
 
 const RULE_DESCRIPTION =

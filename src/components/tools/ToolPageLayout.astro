@@ -6,6 +6,7 @@
  * Strict Rule: File must remain <= 500 lines.
  */
 import FeatherWandCta from '../FeatherWandCta.astro';
+import PeopleAlsoAsk from '../PeopleAlsoAsk.astro';
 
 interface Props {
   title: string;
@@ -72,7 +73,6 @@ const ALL_TOOLS = [
         <select
           id="tool-quick-switch"
           class="tool-quick-switch"
-          onchange="if (this.value) window.location.href = this.value"
         >
           <option value="" disabled selected>Quick Jump to Tool...</option>
           {ALL_TOOLS.map((t) => (
@@ -113,5 +113,13 @@ const ALL_TOOLS = [
   <!-- Documentation & Educational Content -->
   <article class="tool-documentation-section">
     <slot />
+    <PeopleAlsoAsk />
   </article>
 </div>
+
+<script>
+  document.getElementById('tool-quick-switch')?.addEventListener('change', (e) => {
+    const target = e.currentTarget as HTMLSelectElement | null;
+    if (target?.value) window.location.href = target.value;
+  });
+</script>

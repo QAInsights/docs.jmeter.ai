@@ -161,6 +161,14 @@ export function buildWebSiteJsonLd({ url = 'https://docs.jmeter.ai' } = {}) {
       '@type': 'Organization',
       name: 'docs.jmeter.ai',
       url: 'https://docs.jmeter.ai',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://docs.jmeter.ai/favicon.svg',
+      },
+      sameAs: [
+        'https://github.com/QAInsights/docs.jmeter.ai',
+        'https://qainsights.com',
+      ],
     },
     inLanguage: 'en',
   };
